@@ -6,11 +6,11 @@ const resizeDirections = {
   s: [0, 1], sw: [-1, 1], w: [-1, 0], nw: [-1, -1],
 };
 
-export function resizeBox(box, handle, dx, dy, keepRatio) {
+export function resizeBox(box, handle, dx, dy) {
   const [horizontal, vertical] = resizeDirections[handle];
   let w = horizontal ? clamp(box.w + horizontal * dx, 5, 5000) : box.w;
   let h = vertical ? clamp(box.h + vertical * dy, 5, 5000) : box.h;
-  if (keepRatio) {
+  if (horizontal && vertical) {
     const widthScale = w / box.w;
     const heightScale = h / box.h;
     const requestedScale = Math.abs(widthScale - 1) >= Math.abs(heightScale - 1) ? widthScale : heightScale;
@@ -20,7 +20,7 @@ export function resizeBox(box, handle, dx, dy, keepRatio) {
     w = box.w * scale;
     h = box.h * scale;
   }
-  // Anchor the opposite edge, or the midpoint on the axis without a handle.
+  // Keep the opposite edge fixed as the handle moves.
   const anchorX = (1 - horizontal) / 2;
   const anchorY = (1 - vertical) / 2;
   return {

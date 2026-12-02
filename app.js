@@ -47,7 +47,6 @@ const state = {
   margins: { top: 5, right: 5, bottom: 5, left: 5 }, sheetMargins: new Map(),
   get box() { return this.source?.box; },
   set box(value) { this.source.box = value; },
-  get keepRatio() { return this.source?.keepRatio; },
 };
 const point = 72 / 25.4;
 const dimensions = () => paperLayout(state);
@@ -88,8 +87,9 @@ function positionElement(element, { x, y, w, h }) {
 function renderStage() {
   const { width, height } = dimensions();
   const deskStyle = getComputedStyle(nodes.desk);
-  const availableWidth = nodes.desk.clientWidth - parseFloat(deskStyle.paddingLeft) - parseFloat(deskStyle.paddingRight);
-  const availableHeight = nodes.desk.clientHeight - parseFloat(deskStyle.paddingTop) - parseFloat(deskStyle.paddingBottom);
+  const deskBounds = nodes.desk.getBoundingClientRect();
+  const availableWidth = deskBounds.width - parseFloat(deskStyle.paddingLeft) - parseFloat(deskStyle.paddingRight);
+  const availableHeight = deskBounds.height - parseFloat(deskStyle.paddingTop) - parseFloat(deskStyle.paddingBottom);
   state.scale = Math.max(0.01, Math.min(availableWidth / width, availableHeight / height)) * state.zoom;
   nodes.stage.style.width = width * state.scale + 'px';
   nodes.stage.style.height = height * state.scale + 'px';
@@ -187,7 +187,6 @@ function attachImage(source) {
 function addSource(source) {
   source.box = { x: 0, y: 0, w: 0, h: 0 };
   source.visible = true;
-  source.keepRatio = false;
   if (!source.sample && state.layers[0]?.sample) state.layers.shift();
   attachImage(source);
   state.layers.push(source);
@@ -241,7 +240,6 @@ function refreshSelection() {
     : source?.page ? `PDF · ${source.page} / ${source.pageCount}쪽`
     : source ? `이미지 · 레이어 ${state.layers.length}개` : '이미지나 PDF를 작업판에 놓을 수 있어요.';
   $('placement').disabled = !source;
-  $('ratio').checked = source?.keepRatio ?? false;
   $('layers-empty').hidden = state.layers.length > 0;
   const index = state.layers.indexOf(source);
   [...$('layers').children].forEach((row, i) => {
@@ -749,7 +747,7 @@ nodes.selection.addEventListener('pointermove', (event) => {
     state.box.x = initial.x + dx;
     state.box.y = initial.y + dy;
   } else {
-    state.box = resizeBox(initial, handle, dx, dy, state.keepRatio);
+    state.box = resizeBox(initial, handle, dx, dy);
   }
   renderPlacement();
 });
@@ -799,15 +797,7 @@ for (const button of document.querySelectorAll('[data-step]')) {
 }
 function setPositionValue(source, key, value) {
   if (source && Number.isFinite(value)) {
-    const { box, keepRatio } = source;
-    if (key === 'w' || key === 'h') {
-      const other = key === 'w' ? 'h' : 'w';
-      const ratio = box[other] / box[key];
-      box[key] = keepRatio ? clamp(value, Math.max(5, 5 / ratio), Math.min(5000, 5000 / ratio)) : clamp(value, 5, 5000);
-      if (keepRatio) box[other] = box[key] * ratio;
-    } else {
-      box[key] = value;
-    }
+    source.box[key] = key === 'w' || key === 'h' ? clamp(value, 5, 5000) : value;
   }
   renderPlacement();
 }
@@ -850,7 +840,6 @@ for (const { key, button, input } of sizeLabels) {
   });
 }
 $('grid').addEventListener('change', () => { state.showGrid = $('grid').checked; nodes.guides.hidden = !state.showGrid; });
-$('ratio').addEventListener('change', () => { state.source.keepRatio = $('ratio').checked; });
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
 $('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
@@ -923,4 +912,4 @@ nodes.dialog.addEventListener('close', () => {
 addSource({ name: 'Contours — 샘플 포스터', image: paintSample(), sample: true });
 refreshLayers();
 renderGrid();
-new ResizeObserver(renderStage).observe(nodes.desk);
+new ResizeObserver(renderStage).observe(nodes.desk, { box: 'border-box' });
