@@ -1,6 +1,7 @@
 import { clamp, edges, intersects, paperLayout, resizeBox } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
+const fileButtons = ['open', 'workspace-open', 'board-open'].map($);
 const nodes = {
   board: $('board'), stage: $('stage'), desk: $('desk'), guides: $('guides'),
   artwork: $('artwork'), selection: $('selection'), dialog: $('preview-dialog'),
@@ -43,7 +44,7 @@ for (const element of document.querySelectorAll('[data-icon]')) element.prepend(
 
 const state = {
   orientation: 'landscape', rows: 3, cols: 2, zoom: 1, scale: 1,
-  showGrid: true, selected: true, layers: [], source: null,
+  showGrid: true, selected: false, layers: [], source: null,
   margins: { top: 5, right: 5, bottom: 5, left: 5 }, sheetMargins: new Map(),
   get box() { return this.source?.box; },
   set box(value) { this.source.box = value; },
@@ -131,53 +132,6 @@ function renderGrid() {
   renderStage();
 }
 
-function paintSample() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1220;
-  canvas.height = 1390;
-  const ctx = canvas.getContext('2d');
-  ctx.scale(2, 2);
-  ctx.fillStyle = '#183c3c';
-  ctx.fillRect(0, 0, 610, 695);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(25, 25, 560, 645);
-  ctx.clip();
-  for (let i = 0; i < 32; i++) {
-    const radius = 38 + i * 10.4;
-    ctx.beginPath();
-    for (let j = 0; j <= 180; j++) {
-      const angle = j * Math.PI / 90;
-      const ripple = 1 + .14 * Math.sin(3 * angle + i * .075) + .09 * Math.cos(5 * angle - i * .08);
-      const x = 335 + Math.cos(angle) * radius * ripple * 1.11;
-      const y = 390 + Math.sin(angle) * radius * ripple;
-      if (j === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = i % 5 === 0 ? '#d4a876' : '#6d9a8a';
-    ctx.lineWidth = i % 5 === 0 ? 1.25 : .58;
-    ctx.stroke();
-  }
-  ctx.restore();
-  ctx.fillStyle = '#183c3c';
-  ctx.fillRect(36, 38, 540, 149);
-  ctx.fillRect(36, 625, 538, 40);
-  ctx.strokeStyle = '#a4b9a1';
-  ctx.lineWidth = .8;
-  ctx.strokeRect(25.5, 25.5, 559, 644);
-  ctx.fillStyle = '#f4ebd5';
-  ctx.font = '600 16px "Segoe UI", sans-serif';
-  ctx.fillText('SPLIT2PRINT  /  SAMPLE POSTER', 45, 67);
-  ctx.font = '650 82px "Segoe UI", sans-serif';
-  ctx.fillText('CONTOURS', 42, 153, 525);
-  ctx.fillStyle = '#d4a876';
-  ctx.font = '500 15px "Segoe UI", sans-serif';
-  ctx.fillText('TOPOGRAPHIC STUDY', 45, 650);
-  ctx.textAlign = 'right';
-  ctx.fillText('A4  /  PRINT STUDY', 565, 650);
-  return canvas;
-}
-
 function attachImage(source) {
   source.image.setAttribute('role', 'img');
   source.image.setAttribute('aria-label', source.name);
@@ -187,7 +141,6 @@ function attachImage(source) {
 function addSource(source) {
   source.box = { x: 0, y: 0, w: 0, h: 0 };
   source.visible = true;
-  if (!source.sample && state.layers[0]?.sample) state.layers.shift();
   attachImage(source);
   state.layers.push(source);
   state.source = source;
@@ -230,17 +183,17 @@ function refreshLayers(focusLayer = false) {
     return row;
   }));
   refreshSelection();
-  if (focusLayer) ($('layers').querySelector('[aria-pressed="true"]') ?? $('open')).focus();
+  if (focusLayer) ($('layers').querySelector('[aria-pressed="true"]') ?? $('board-open')).focus();
 }
 
 function refreshSelection() {
   const source = state.source;
   $('filename').textContent = source?.name ?? '파일을 추가해 주세요';
-  $('filemeta').textContent = source?.sample ? '연습용 파일 · 내 파일을 추가해 보세요'
-    : source?.page ? `PDF · ${source.page} / ${source.pageCount}쪽`
+  $('filemeta').textContent = source?.page ? `PDF · ${source.page} / ${source.pageCount}쪽`
     : source ? `이미지 · 레이어 ${state.layers.length}개` : '이미지나 PDF를 작업판에 놓을 수 있어요.';
   $('placement').disabled = !source;
   $('layers-empty').hidden = state.layers.length > 0;
+  $('board-open').hidden = state.layers.length > 0;
   const index = state.layers.indexOf(source);
   [...$('layers').children].forEach((row, i) => {
     const layer = state.layers[state.layers.length - i - 1];
@@ -345,7 +298,8 @@ function setBusy(value) {
 function updateActions() {
   const hasOutput = state.layers.some((source) => source.visible);
   for (const id of ['save', 'print', 'preview-save', 'preview-print']) $(id).disabled = busy || !hasOutput;
-  for (const id of ['open', 'workspace-open', 'preview', 'margin-settings']) $(id).disabled = busy;
+  for (const button of fileButtons) button.disabled = busy;
+  for (const id of ['preview', 'margin-settings']) $(id).disabled = busy;
   $('margin-sheet').disabled = busy;
   $('reset-margin').disabled = busy;
   for (const input of document.querySelectorAll('[data-margin]')) input.disabled = busy;
@@ -482,7 +436,7 @@ async function importPdf(file) {
 
 async function loadFiles(files) {
   if (!files.length || busy) return;
-  const focusTarget = document.activeElement === $('workspace-open') ? $('workspace-open') : $('open');
+  const focusTarget = fileButtons.find((button) => button === document.activeElement) ?? $('open');
   setBusy(true);
   const failed = [];
   let added = 0;
@@ -515,7 +469,9 @@ async function loadFiles(files) {
     }
   } finally {
     setBusy(false);
-    if (document.activeElement === document.body) focusTarget.focus({ preventScroll: true });
+    if (document.activeElement === document.body) {
+      (focusTarget.hidden ? $('workspace-open') : focusTarget).focus({ preventScroll: true });
+    }
   }
 }
 
@@ -721,7 +677,7 @@ async function printPages() {
 
 let gesture;
 nodes.board.addEventListener('pointerdown', (event) => {
-  if (event.button !== 0 || event.target.closest('.selection-measure')) return;
+  if (event.button !== 0 || event.target.closest('.selection-measure, #board-open')) return;
   const current = event.target === nodes.selection || nodes.selection.contains(event.target)
     ? state.source : state.layers.find((source) => source.image === event.target);
   if (!current) {
@@ -849,7 +805,7 @@ $('zoom-fit').addEventListener('click', () => { state.zoom = 1; renderStage(); }
 for (const [id, multiplier] of [['zoom-in', 1.25], ['zoom-out', 0.8]]) {
   $(id).addEventListener('click', () => { state.zoom = clamp(state.zoom * multiplier, 0.5, 3); renderStage(); });
 }
-for (const id of ['open', 'workspace-open']) $(id).addEventListener('click', () => $('file').click());
+for (const button of fileButtons) button.addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', () => {
   void loadFiles([...$('file').files]);
   $('file').value = '';
@@ -909,7 +865,6 @@ nodes.dialog.addEventListener('close', () => {
   previewUrls = null;
 });
 
-addSource({ name: 'Contours — 샘플 포스터', image: paintSample(), sample: true });
 refreshLayers();
 renderGrid();
 new ResizeObserver(renderStage).observe(nodes.desk, { box: 'border-box' });
