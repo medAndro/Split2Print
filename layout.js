@@ -8,17 +8,22 @@ const resizeDirections = {
 
 export function resizeBox(box, handle, dx, dy) {
   const [horizontal, vertical] = resizeDirections[handle];
-  let w = horizontal ? clamp(box.w + horizontal * dx, 5, 5000) : box.w;
-  let h = vertical ? clamp(box.h + vertical * dy, 5, 5000) : box.h;
+  let w = box.w;
+  let h = box.h;
   if (horizontal && vertical) {
-    const widthScale = w / box.w;
-    const heightScale = h / box.h;
-    const requestedScale = Math.abs(widthScale - 1) >= Math.abs(heightScale - 1) ? widthScale : heightScale;
+    // Project the drag onto the layer's diagonal to keep scaling continuous.
+    const diagonalX = horizontal * box.w;
+    const diagonalY = vertical * box.h;
+    const requestedScale = 1 + (dx * diagonalX + dy * diagonalY) / (box.w ** 2 + box.h ** 2);
     const maxScale = 5000 / Math.max(box.w, box.h);
     const minScale = Math.min(maxScale, 5 / Math.min(box.w, box.h));
     const scale = clamp(requestedScale, minScale, maxScale);
     w = box.w * scale;
     h = box.h * scale;
+  } else if (horizontal) {
+    w = clamp(box.w + horizontal * dx, 5, 5000);
+  } else {
+    h = clamp(box.h + vertical * dy, 5, 5000);
   }
   // Keep the opposite edge fixed as the handle moves.
   const anchorX = (1 - horizontal) / 2;

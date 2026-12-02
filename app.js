@@ -69,8 +69,6 @@ function renderPlacement(updateInputs = true) {
       button.setAttribute('aria-label', `레이어 ${label} ${size} 직접 입력`);
     }
     nodes.selection.style.setProperty('--selection-height', state.box.h * state.scale + 'px');
-    nodes.selection.classList.toggle('width-inside', state.box.y * state.scale < 28);
-    nodes.selection.classList.toggle('height-inside', state.box.x * state.scale < 28);
   }
   nodes.selection.hidden = !state.selected || !state.source?.visible;
   if (updateInputs) {
