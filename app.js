@@ -1,4 +1,4 @@
-import { edges, intersects, paperLayout } from './layout.js';
+import { clamp, edges, intersects, paperLayout, resizeBox } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
 const nodes = {
@@ -13,6 +13,7 @@ const icons = {
   grid: 'M3 3h18v18H3zm9 0v18M3 12h18',
   plus: 'M5 12h14m-7-7v14', minus: 'M5 12h14',
   fit: 'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5',
+  fill: 'M4 4h16v16H4zM8 8h8v8H8z',
   portrait: 'M6 3h12v18H6z', landscape: 'M3 6h18v12H3z',
   center: 'M12 3v4m0 10v4M3 12h4m10 0h4M8 8h8v8H8z',
   image: 'M3 4h18v16H3zm0 12 5-5 4 4 3-2 6 5M16 9h.01',
@@ -49,7 +50,6 @@ const state = {
   get keepRatio() { return this.source?.keepRatio; },
 };
 const point = 72 / 25.4;
-const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 const dimensions = () => paperLayout(state);
 const millimetres = (value) => +value.toFixed(2);
 const orientationName = () => state.orientation === 'landscape' ? '가로' : '세로';
@@ -187,7 +187,7 @@ function attachImage(source) {
 function addSource(source) {
   source.box = { x: 0, y: 0, w: 0, h: 0 };
   source.visible = true;
-  source.keepRatio = true;
+  source.keepRatio = false;
   if (!source.sample && state.layers[0]?.sample) state.layers.shift();
   attachImage(source);
   state.layers.push(source);
@@ -241,7 +241,7 @@ function refreshSelection() {
     : source?.page ? `PDF · ${source.page} / ${source.pageCount}쪽`
     : source ? `이미지 · 레이어 ${state.layers.length}개` : '이미지나 PDF를 작업판에 놓을 수 있어요.';
   $('placement').disabled = !source;
-  $('ratio').checked = source?.keepRatio ?? true;
+  $('ratio').checked = source?.keepRatio ?? false;
   $('layers-empty').hidden = state.layers.length > 0;
   const index = state.layers.indexOf(source);
   [...$('layers').children].forEach((row, i) => {
@@ -297,6 +297,13 @@ function fitSource(padding = 1, shape = null) {
   state.box.w = sourceWidth * scale;
   state.box.h = sourceHeight * scale;
   centerSource();
+}
+
+function fillSource() {
+  const { width, height } = dimensions();
+  state.box = { x: 0, y: 0, w: width, h: height };
+  state.selected = true;
+  refreshSelection();
 }
 
 let messageTimer;
@@ -727,7 +734,7 @@ nodes.board.addEventListener('pointerdown', (event) => {
   if (current !== state.source || !state.selected) selectSource(current);
   gesture = {
     x: event.clientX, y: event.clientY, initial: { ...state.box }, source: current,
-    corner: event.target.dataset.corner, pointer: event.pointerId,
+    handle: event.target.dataset.handle, pointer: event.pointerId,
   };
   nodes.selection.setPointerCapture(event.pointerId);
   nodes.selection.focus({ preventScroll: true });
@@ -737,23 +744,12 @@ nodes.selection.addEventListener('pointermove', (event) => {
   if (!gesture || gesture.pointer !== event.pointerId || gesture.source !== state.source) return;
   const dx = (event.clientX - gesture.x) / state.scale;
   const dy = (event.clientY - gesture.y) / state.scale;
-  const { initial, corner } = gesture;
-  if (!corner) {
+  const { initial, handle } = gesture;
+  if (!handle) {
     state.box.x = initial.x + dx;
     state.box.y = initial.y + dy;
   } else {
-    const west = corner.endsWith('w');
-    const north = corner.startsWith('n');
-    let w = clamp(initial.w + (west ? -dx : dx), 5, 5000);
-    let h = clamp(initial.h + (north ? -dy : dy), 5, 5000);
-    if (state.keepRatio) {
-      const wx = w / initial.w;
-      const hy = h / initial.h;
-      const scale = clamp(Math.abs(wx - 1) > Math.abs(hy - 1) ? wx : hy, 5 / Math.min(initial.w, initial.h), 5000 / Math.max(initial.w, initial.h));
-      w = initial.w * scale;
-      h = initial.h * scale;
-    }
-    state.box = { w, h, x: initial.x + (west ? initial.w - w : 0), y: initial.y + (north ? initial.h - h : 0) };
+    state.box = resizeBox(initial, handle, dx, dy, state.keepRatio);
   }
   renderPlacement();
 });
@@ -768,6 +764,13 @@ nodes.selection.addEventListener('keydown', (event) => {
   state.box.x += step * direction[0];
   state.box.y += step * direction[1];
   renderPlacement();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Delete' || event.defaultPrevented || event.isComposing || event.repeat
+    || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || busy || !state.selected || !state.source
+    || event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  event.preventDefault();
+  removeSource(state.source);
 });
 for (const button of document.querySelectorAll('[data-orientation]')) {
   button.addEventListener('click', () => {
@@ -849,6 +852,7 @@ for (const { key, button, input } of sizeLabels) {
 $('grid').addEventListener('change', () => { state.showGrid = $('grid').checked; nodes.guides.hidden = !state.showGrid; });
 $('ratio').addEventListener('change', () => { state.source.keepRatio = $('ratio').checked; });
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
+$('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
 $('layer-up').addEventListener('click', () => moveSource(1));
 $('layer-down').addEventListener('click', () => moveSource(-1));
