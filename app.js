@@ -43,7 +43,7 @@ function makeIcon(name) {
 for (const element of document.querySelectorAll('[data-icon]')) element.prepend(makeIcon(element.dataset.icon));
 
 const state = {
-  orientation: 'landscape', rows: 3, cols: 2, zoom: 1, scale: 1,
+  orientation: 'landscape', rows: 2, cols: 2, zoom: 1, scale: 1,
   showGrid: true, selected: false, layers: [], source: null,
   margins: { top: 5, right: 5, bottom: 5, left: 5 }, sheetMargins: new Map(),
   get box() { return this.source?.box; },
