@@ -29,11 +29,11 @@ npm.cmd run build
 
 ### Cloudflare Workers
 
-`wrangler.jsonc`는 `split2print` Worker에서 `dist/`를 정적 파일로 제공하도록 구성합니다. 공개 전에 `npx.cmd wrangler deploy --dry-run`으로 설정을 확인할 수 있습니다.
+`wrangler.jsonc`는 `split2print.com`에서 `dist/`를 정적 파일로 제공하도록 구성합니다. 공개 전에 `npx.cmd wrangler deploy --dry-run`으로 설정을 확인할 수 있습니다.
 
 ```powershell
 npx.cmd wrangler login
 npx.cmd wrangler deploy
 ```
 
-배포된 `workers.dev` 주소에서 PDF 불러오기와 분할 PDF 저장을 확인합니다. Cloudflare의 **Workers & Pages → split2print → Settings → Domains & Routes → Add → Custom Domain**에서 `split2print.com`을 연결합니다.
+도메인이 등록된 Cloudflare 계정으로 로그인합니다. 배포 후 [split2print.com](https://split2print.com/)에서 PDF 불러오기와 분할 PDF 저장을 확인합니다.

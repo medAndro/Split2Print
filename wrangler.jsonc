@@ -1,6 +1,10 @@
 {
   "name": "split2print",
   "compatibility_date": "2026-12-02",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "split2print.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist"
   }
