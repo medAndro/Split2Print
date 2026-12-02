@@ -13,27 +13,22 @@
   <header class="topbar">
     <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Split2Print</h1><span class="identity-note">A4 분할 인쇄</span></div>
     <div class="actions">
+      <button id="top-open" data-icon="plus">파일 추가</button>
+      <button id="preview" data-icon="eye">출력 미리보기</button>
       <button id="save" data-icon="download">PDF 저장</button>
       <button id="print" class="primary" data-icon="print">인쇄</button>
     </div>
   </header>
   <main class="editor">
     <section class="workspace" aria-label="편집 작업판">
-      <div class="workspace-bar">
-        <div class="doc"><span class="doc-icon" data-icon="file"></span><div><strong id="filename"></strong><span id="filemeta"></span></div></div>
-        <div class="workspace-actions">
-          <button id="workspace-open" data-icon="plus">파일 추가</button>
-          <button id="preview" data-icon="eye">출력 미리보기</button>
-        </div>
-      </div>
       <div class="desk" id="desk">
         <div class="stage" id="stage">
           <div class="measure horizontal" id="measure-width"></div>
           <div class="measure vertical" id="measure-height"></div>
           <div id="board" class="board">
+            <button id="board-empty" class="board-empty" type="button" aria-label="작업판에 파일 추가">파일 추가</button>
             <div id="artwork" class="artwork"></div>
             <div id="guides" class="guides" aria-hidden="true"></div>
-            <button id="board-open" class="board-open" data-icon="plus" type="button" aria-label="작업판에 파일 추가">파일 추가</button>
             <div class="selection-viewport">
               <div id="selection" class="selection" tabindex="0" aria-label="레이어 선택. 방향키로 이동, Delete 키로 삭제" aria-keyshortcuts="Delete" hidden>
                 <div class="measure horizontal selection-measure">

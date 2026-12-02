@@ -1,7 +1,7 @@
 import { clamp, edges, intersects, paperLayout, resizeBox } from './layout.js';
 
 const $ = (id) => document.getElementById(id);
-const fileButtons = ['open', 'workspace-open', 'board-open'].map($);
+const fileButtons = ['open', 'top-open', 'board-empty'].map($);
 const nodes = {
   board: $('board'), stage: $('stage'), desk: $('desk'), guides: $('guides'),
   artwork: $('artwork'), selection: $('selection'), dialog: $('preview-dialog'),
@@ -183,17 +183,14 @@ function refreshLayers(focusLayer = false) {
     return row;
   }));
   refreshSelection();
-  if (focusLayer) ($('layers').querySelector('[aria-pressed="true"]') ?? $('board-open')).focus();
+  if (focusLayer) ($('layers').querySelector('[aria-pressed="true"]') ?? $('top-open')).focus({ preventScroll: true });
 }
 
 function refreshSelection() {
   const source = state.source;
-  $('filename').textContent = source?.name ?? '파일을 추가해 주세요';
-  $('filemeta').textContent = source?.page ? `PDF · ${source.page} / ${source.pageCount}쪽`
-    : source ? `이미지 · 레이어 ${state.layers.length}개` : '이미지나 PDF를 작업판에 놓을 수 있어요.';
   $('placement').disabled = !source;
   $('layers-empty').hidden = state.layers.length > 0;
-  $('board-open').hidden = state.layers.length > 0;
+  $('board-empty').hidden = state.layers.length > 0;
   const index = state.layers.indexOf(source);
   [...$('layers').children].forEach((row, i) => {
     const layer = state.layers[state.layers.length - i - 1];
@@ -422,7 +419,7 @@ async function importPdf(file) {
       notice(`PDF 페이지를 여는 중… ${index + 1} / ${pages.length}`, false, true);
       try {
         const image = await renderPdfPage(pdf, page);
-        addSource({ name: `${file.name} · ${page}쪽`, fileName: file.name, page, pageCount: pdf.numPages, image });
+        addSource({ name: `${file.name} · ${page}쪽`, fileName: file.name, page, image });
         count++;
       } catch {
         failed.push(page);
@@ -470,7 +467,7 @@ async function loadFiles(files) {
   } finally {
     setBusy(false);
     if (document.activeElement === document.body) {
-      (focusTarget.hidden ? $('workspace-open') : focusTarget).focus({ preventScroll: true });
+      (focusTarget.hidden ? $('top-open') : focusTarget).focus({ preventScroll: true });
     }
   }
 }
@@ -677,7 +674,7 @@ async function printPages() {
 
 let gesture;
 nodes.board.addEventListener('pointerdown', (event) => {
-  if (event.button !== 0 || event.target.closest('.selection-measure, #board-open')) return;
+  if (event.button !== 0 || event.target.closest('.selection-measure, #board-empty')) return;
   const current = event.target === nodes.selection || nodes.selection.contains(event.target)
     ? state.source : state.layers.find((source) => source.image === event.target);
   if (!current) {
