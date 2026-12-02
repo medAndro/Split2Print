@@ -1,4 +1,4 @@
-const siteFiles = ['index.html', 'style.css', 'app.js', 'layout.js', 'licenses.html'];
+const siteFiles = ['index.html', 'style.css', 'app.js', 'layout.js', 'licenses.html', 'logo.svg'];
 const pdfjsResources = ['build/pdf.mjs', 'build/pdf.worker.mjs', 'cmaps', 'iccs', 'standard_fonts', 'wasm', 'LICENSE'];
 
 // Public paths and their sources are shared by the build and local preview.

@@ -51,9 +51,7 @@ button:disabled { opacity: .48; cursor: default; }
 .identity, .actions, .section-title, .zoom-controls { display: flex; align-items: center; gap: .65rem; }
 .identity h1 { font-size: 1.3rem; margin: 0; letter-spacing: -.035em; }
 .identity-note { padding-left: .7rem; margin-left: .1rem; border-left: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
-.brand-mark { width: 1.65rem; height: 1.65rem; padding: .2rem; background: var(--accent); border-radius: .32rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.brand-mark i { background: #e4f3ee; border-radius: 1px; }
-.brand-mark i:last-child { background: #80cbb8; }
+.brand-mark { width: 1.65rem; height: 1.65rem; flex: none; }
 .actions { gap: .5rem; }
 .actions .primary { padding-inline: 1.15rem; }
 
