@@ -121,6 +121,10 @@ button:disabled { opacity: .48; cursor: default; }
 
 .settings { background: #fff; border-left: 1px solid var(--line); overflow: auto; }
 .settings-section { padding: 1.15rem 1.25rem; border-bottom: 1px solid var(--line); }
+.legal-link { color: var(--muted); font-size: .875rem; text-underline-offset: .2em; }
+.license-document { max-width: 48rem; margin: auto; padding: 2rem 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
+.license-document h2 { margin-top: 1.8rem; }
+.license-document a { color: var(--accent); text-underline-offset: .2em; }
 .section-title { justify-content: space-between; margin-bottom: 1rem; }
 h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
 .paper-size, .unit-tag { font-size: .75rem; color: var(--muted); }

@@ -1,4 +1,4 @@
-# SplitPrint 웹 프로토타입
+# Split2Print
 
 프로젝트 폴더에서 실행합니다.
 
@@ -7,7 +7,7 @@ npm.cmd ci
 npm.cmd start
 ```
 
-[SplitPrint 열기](http://127.0.0.1:4173)
+[Split2Print 열기](http://127.0.0.1:4173)
 
 1. 용지 방향을 고르고 행(위아래)과 열(좌우)을 조절합니다.
 2. 레이어 영역의 **파일 추가**로 이미지나 PDF를 작업판에 놓습니다. PDF는 한 페이지마다 레이어가 생깁니다. 11쪽 이상이면 가져올 페이지만 체크할 수 있습니다. 선택한 레이어의 너비와 높이는 작업판에 mm로 표시됩니다.
@@ -18,4 +18,22 @@ npm.cmd start
 
 ## 정적 배포
 
-`npm.cmd ci` 후 `npm.cmd run build`를 실행하고 `dist/`를 정적 호스팅의 게시 디렉터리로 지정합니다. PDF 처리 라이브러리와 워커가 이 폴더에 함께 들어갑니다. 서버 API가 필요 없고, 사용자가 선택한 파일은 브라우저 안에서 처리됩니다. 배포 서버는 `.mjs` 파일을 JavaScript로, `.wasm` 파일을 WebAssembly로 제공해야 합니다.
+Node.js 24에서 아래 명령을 실행합니다.
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+```
+
+`dist/` 전체를 게시합니다. PDF 처리 라이브러리와 브라우저 워커, [오픈소스 고지](licenses.html), Liberation Fonts 1.07.4 대응 소스가 함께 들어갑니다. 사용자가 선택한 파일은 브라우저 안에서 처리됩니다. 정적 호스팅은 `.mjs`를 JavaScript로, `.wasm`을 WebAssembly로 제공해야 합니다.
+
+### Cloudflare Workers
+
+`wrangler.jsonc`는 `split2print` Worker에서 `dist/`를 정적 파일로 제공하도록 구성합니다. 공개 전에 `npx.cmd wrangler deploy --dry-run`으로 설정을 확인할 수 있습니다.
+
+```powershell
+npx.cmd wrangler login
+npx.cmd wrangler deploy
+```
+
+배포된 `workers.dev` 주소에서 PDF 불러오기와 분할 PDF 저장을 확인합니다. Cloudflare의 **Workers & Pages → split2print → Settings → Domains & Routes → Add → Custom Domain**에서 `split2print.com`을 연결합니다.

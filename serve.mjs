@@ -3,36 +3,37 @@ import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { siteAssets } from './site-assets.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const sources = new Set(['/index.html', '/style.css', '/app.js', '/layout.js']);
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.gz': 'application/gzip' };
 const port = Number(process.env.PORT || 4173);
+
+function findAsset(path) {
+  if (path.includes('\\') || path.split('/').includes('..')) return;
+  if (siteAssets.has(path)) return siteAssets.get(path);
+  for (const [publicPath, sourcePath] of siteAssets) {
+    if (path.startsWith(publicPath + '/')) return sourcePath + path.slice(publicPath.length);
+  }
+}
 
 createServer(async (request, response) => {
   try {
-    let path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-    if (path === '/') path = '/index.html';
-    let directory = root;
-    let asset = '.' + path;
-    if (path.startsWith('/vendor/pdfjs-dist/')) {
-      directory = resolve(root, 'node_modules', 'pdfjs-dist');
-      asset = './' + path.slice('/vendor/pdfjs-dist/'.length);
-    } else if (path === '/vendor/pdf-lib/pdf-lib.min.js') {
-      directory = resolve(root, 'node_modules', 'pdf-lib', 'dist');
-      asset = './pdf-lib.min.js';
-    } else if (!sources.has(path)) {
+    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1);
+    const asset = findAsset(path || 'index.html');
+    if (!asset) {
       response.writeHead(404).end();
       return;
     }
-    const file = resolve(directory, asset);
-    if (!file.startsWith(directory + sep) || !(await stat(file)).isFile()) {
+    const file = resolve(root, asset);
+    if (!file.startsWith(root + sep) || !(await stat(file)).isFile()) {
       response.writeHead(404).end();
       return;
     }
-    response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
+    const contentType = /(?:^|[/\\])LICENSE[^/\\]*$/.test(file) ? 'text/plain; charset=utf-8' : types[extname(file)];
+    response.writeHead(200, { 'Content-Type': contentType ?? 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
     createReadStream(file).pipe(response);
   } catch {
     response.writeHead(404).end();
   }
-}).listen(port, '127.0.0.1', () => console.log(`SplitPrint → http://127.0.0.1:${port}`));
+}).listen(port, '127.0.0.1', () => console.log(`Split2Print → http://127.0.0.1:${port}`));

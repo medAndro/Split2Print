@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SplitPrint — A4 분할 인쇄</title>
+  <title>Split2Print — A4 분할 인쇄</title>
+  <meta name="description" content="큰 이미지와 PDF를 A4 여러 장에 나눠 인쇄하세요. 브라우저에서 크기와 여백을 맞추고 A4 PDF로 저장할 수 있습니다.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>SplitPrint</h1><span class="identity-note">A4 분할 인쇄</span></div>
+    <div class="identity"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><h1>Split2Print</h1><span class="identity-note">A4 분할 인쇄</span></div>
     <div class="actions">
       <button id="save" data-icon="download">PDF 저장</button>
       <button id="print" class="primary" data-icon="print">인쇄</button>
@@ -105,6 +106,7 @@
           </details>
         </fieldset>
       </section>
+      <footer class="settings-section"><a class="legal-link" href="./licenses.html">오픈소스 라이선스</a></footer>
     </aside>
   </main>
   <div id="notice" class="notice" role="status" hidden></div>

@@ -167,7 +167,7 @@ function paintSample() {
   ctx.strokeRect(25.5, 25.5, 559, 644);
   ctx.fillStyle = '#f4ebd5';
   ctx.font = '600 16px "Segoe UI", sans-serif';
-  ctx.fillText('SPLITPRINT  /  SAMPLE POSTER', 45, 67);
+  ctx.fillText('SPLIT2PRINT  /  SAMPLE POSTER', 45, 67);
   ctx.font = '650 82px "Segoe UI", sans-serif';
   ctx.fillText('CONTOURS', 42, 153, 525);
   ctx.fillStyle = '#d4a876';
@@ -567,7 +567,7 @@ async function savePdf() {
     const url = URL.createObjectURL(new Blob([await pdf.save()], { type: 'application/pdf' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : 'SplitPrint') + ' - A4.pdf';
+    link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : 'Split2Print') + ' - A4.pdf';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     notice(`A4 ${tiles.length}쪽 PDF를 저장했습니다.`);

@@ -1,4 +1,4 @@
-# SplitPrint
+# Split2Print
 
 <!-- impeccable:product-schema 1 -->
 
@@ -6,7 +6,7 @@
 web
 
 ## Stack
-SplitPrint uses HTML, CSS and browser JavaScript. The web build can run on static hosting. A Windows desktop release is also an option.
+Split2Print uses HTML, CSS and browser JavaScript. The web build can run on static hosting. A Windows desktop release is also an option.
 
 ## Product Purpose
 Lay out image and PDF layers across a grid of real A4 sheets, then save or print those sheets to assemble a larger piece.
