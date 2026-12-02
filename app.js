@@ -105,9 +105,7 @@ function renderGrid() {
   const { width, height, tiles, rowHeights, columnWidths } = dimensions();
   $('measure-width').textContent = millimetres(width) + ' mm';
   $('measure-height').textContent = millimetres(height) + ' mm';
-  $('summary').textContent = `A4 ${orientationName()} · ${state.rows * state.cols}장`;
   $('total-size').textContent = `${millimetres(width)} × ${millimetres(height)} mm`;
-  $('page-count').textContent = `${state.rows * state.cols}장`;
   for (const button of document.querySelectorAll('[data-orientation]')) {
     button.setAttribute('aria-pressed', String(button.dataset.orientation === state.orientation));
   }
@@ -617,7 +615,7 @@ function renderPreview() {
   const output = snapshot();
   const key = $('margin-sheet').value;
   const margin = { ...state.margins, ...state.sheetMargins.get(key) };
-  $('preview-info').textContent = `A4 ${orientationName()} · ${output.tiles.length}쪽 · 왼쪽 위부터 순서대로 출력`;
+  $('preview-info').textContent = `A4 ${orientationName()} · 왼쪽 위부터 순서대로 출력`;
   for (const input of document.querySelectorAll('[data-margin]')) input.value = margin[input.dataset.margin];
   $('reset-margin').hidden = !state.sheetMargins.has(key);
   const pages = $('preview-pages');

@@ -50,13 +50,13 @@
         <div class="drop-hint">여기에 이미지 또는 PDF 놓기</div>
       </div>
       <div class="workspace-footer">
-        <div class="sheet-summary"><span data-icon="grid"></span><span id="summary"></span></div>
-        <div class="zoom-controls" aria-label="화면 배율">
+        <div class="zoom-controls" role="group" aria-label="화면 배율">
           <button id="zoom-out" class="icon-button" data-icon="minus" aria-label="축소"></button>
           <output id="zoom-value"></output>
           <button id="zoom-in" class="icon-button" data-icon="plus" aria-label="확대"></button>
           <button id="zoom-fit" data-icon="fit">맞춤</button>
         </div>
+        <button id="margin-settings" data-icon="portrait">인쇄 여백 설정</button>
       </div>
     </section>
     <aside class="settings" aria-label="작업 설정">
@@ -72,8 +72,6 @@
           <div><label for="cols">열 <small>(좌우)</small></label><div class="number-field stepper"><button data-step="cols:-1" data-icon="minus" aria-label="열 줄이기"></button><input id="cols" type="number" min="1" max="10" value="2"><button data-step="cols:1" data-icon="plus" aria-label="열 늘리기"></button></div></div>
         </div>
         <div class="total"><span>이어 붙인 크기</span><strong id="total-size"></strong></div>
-        <div class="total output-count"><span>필요한 A4 용지</span><strong id="page-count" aria-live="polite"></strong></div>
-        <button id="margin-settings" class="margin-settings" data-icon="portrait">인쇄 여백 설정</button>
       </section>
       <section class="settings-section layers-section">
         <div class="section-title"><h2>레이어</h2><button id="open" data-icon="plus">파일 추가</button></div>
