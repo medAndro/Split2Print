@@ -938,29 +938,11 @@ for (const { key, button, input } of sizeLabels) {
   });
 }
 $('grid').addEventListener('change', () => { state.showGrid = $('grid').checked; nodes.guides.hidden = !state.showGrid; });
-const placementHelp = $('placement-help');
-const placementHelpToggle = $('placement-help-toggle');
-function togglePlacementHelp(open) {
-  placementHelp.hidden = !open;
-  placementHelpToggle.setAttribute('aria-expanded', String(open));
-  if (open) placementHelpToggle.setAttribute('aria-describedby', placementHelp.id);
-  else placementHelpToggle.removeAttribute('aria-describedby');
-}
-placementHelpToggle.addEventListener('click', () => togglePlacementHelp(placementHelp.hidden));
-document.addEventListener('click', (event) => {
-  if (!placementHelp.hidden && !placementHelpToggle.contains(event.target) && !placementHelp.contains(event.target)) {
-    togglePlacementHelp(false);
-  }
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !placementHelp.hidden) togglePlacementHelp(false);
-});
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
 $('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
-$('zoom-fit').addEventListener('click', () => { state.zoom = 1; renderStage(); });
-for (const [id, multiplier] of [['zoom-in', 1.25], ['zoom-out', 0.8]]) {
-  $(id).addEventListener('click', () => { state.zoom = clamp(state.zoom * multiplier, 0.5, 3); renderStage(); });
+for (const [id, step] of [['zoom-in', 0.25], ['zoom-out', -0.25]]) {
+  $(id).addEventListener('click', () => { state.zoom = clamp(state.zoom + step, 0.5, 3); renderStage(); });
 }
 for (const button of fileButtons) button.addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', () => {

@@ -81,7 +81,6 @@
           <button id="zoom-out" class="icon-button" data-icon="minus" aria-label="{{zoomOut}}"></button>
           <output id="zoom-value"></output>
           <button id="zoom-in" class="icon-button" data-icon="plus" aria-label="{{zoomIn}}"></button>
-          <button id="zoom-fit" data-icon="fit">{{fit}}</button>
         </div>
         <button id="margin-settings" data-icon="portrait">{{margins}}</button>
       </div>
@@ -100,11 +99,7 @@
         </div>
       </section>
       <section class="settings-section">
-        <div class="section-title placement-title">
-          <h2>{{positionAndSize}}</h2>
-          <button id="placement-help-toggle" class="icon-button" type="button" aria-label="{{resizeHelp}}" aria-controls="placement-help" aria-expanded="false">?</button>
-          <p id="placement-help" class="placement-tooltip" role="tooltip" hidden>{{resizeHint}}</p>
-        </div>
+        <h2 class="section-title">{{positionAndSize}}</h2>
         <fieldset id="placement" aria-label="{{placement}}">
           <div class="field-pair">
             <div><label for="w">{{width}}</label><div class="number-field"><input id="w" type="number" min="5" max="5000" step="0.1"><span>mm</span></div></div>
