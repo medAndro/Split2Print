@@ -45,14 +45,13 @@ for (const element of document.querySelectorAll('[data-icon]')) element.prepend(
 const state = {
   orientation: 'landscape', rows: 2, cols: 2, zoom: 1, scale: 1,
   showGrid: true, selected: false, layers: [], source: null,
-  margins: { top: 5, right: 5, bottom: 5, left: 5 }, sheetMargins: new Map(),
+  margins: { top: 5, right: 5, bottom: 5, left: 5 },
   get box() { return this.source?.box; },
   set box(value) { this.source.box = value; },
 };
 const point = 72 / 25.4;
 const dimensions = () => paperLayout(state);
 const millimetres = (value) => +value.toFixed(2);
-const orientationName = () => state.orientation === 'landscape' ? '가로' : '세로';
 const positionKeys = ['x', 'y', 'w', 'h'];
 const sizeLabels = [
   { key: 'w', button: $('selection-width'), input: $('selection-width-input'), label: '너비' },
@@ -293,9 +292,6 @@ function updateActions() {
   for (const id of ['save', 'print', 'preview-save', 'preview-print']) $(id).disabled = busy || !hasOutput;
   for (const button of fileButtons) button.disabled = busy;
   for (const id of ['preview', 'margin-settings']) $(id).disabled = busy;
-  $('margin-sheet').disabled = busy;
-  $('reset-margin').disabled = busy;
-  for (const input of document.querySelectorAll('[data-margin]')) input.disabled = busy;
 }
 
 async function imageInput(file) {
@@ -598,9 +594,8 @@ function buildTiles(target, output, urls, forPrint = false) {
     tile.append(region);
     if (forPrint) return tile;
     const figure = document.createElement('figure');
-    figure.classList.toggle('sheet-selected', $('margin-sheet').value === position.key);
     const label = document.createElement('figcaption');
-    label.textContent = `${index + 1}쪽` + (state.sheetMargins.has(position.key) ? ' · 개별 여백' : '');
+    label.textContent = `${index + 1}쪽`;
     figure.append(tile, label);
     return figure;
   }));
@@ -611,15 +606,12 @@ const percent = (size, whole) => size / whole * 100 + '%';
 let previewUrls;
 function renderPreview() {
   const output = snapshot();
-  const key = $('margin-sheet').value;
-  const margin = { ...state.margins, ...state.sheetMargins.get(key) };
-  $('preview-info').textContent = `A4 ${orientationName()} · 왼쪽 위부터 순서대로 출력`;
-  for (const input of document.querySelectorAll('[data-margin]')) input.value = margin[input.dataset.margin];
-  $('reset-margin').hidden = !state.sheetMargins.has(key);
   const pages = $('preview-pages');
+  const scrollTop = pages.scrollTop;
   pages.style.setProperty('--preview-cols', Math.min(state.cols, 4));
   pages.style.setProperty('--mobile-preview-cols', Math.min(state.cols, 2));
   buildTiles(pages, output, previewUrls);
+  pages.scrollTop = scrollTop;
 }
 
 async function showPreview(focusMargins = false) {
@@ -627,17 +619,16 @@ async function showPreview(focusMargins = false) {
   setBusy(true);
   try {
     previewUrls = await makeImageUrls(snapshot().layers);
-    const { tiles } = dimensions();
-    $('margin-sheet').replaceChildren(new Option('모든 용지', ''), ...tiles.map(({ key }, i) => new Option(`${i + 1}쪽만`, key)));
+    renderMarginSettings();
     renderPreview();
     nodes.dialog.showModal();
+    if (focusMargins) marginAll.focus();
   } catch {
     releaseImageUrls(previewUrls);
     previewUrls = null;
     notice('미리보기를 만들 수 없습니다. 파일 크기를 줄여 다시 시도해 주세요.', true);
   } finally {
     setBusy(false);
-    if (focusMargins && nodes.dialog.open) $('margin-sheet').focus();
   }
 }
 
@@ -820,35 +811,34 @@ nodes.desk.addEventListener('drop', (event) => {
   void loadFiles([...event.dataTransfer.files]);
 });
 $('preview').addEventListener('click', () => void showPreview());
-$('margin-settings').addEventListener('click', () => void showPreview(true));
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
-$('margin-sheet').addEventListener('change', renderPreview);
-for (const input of document.querySelectorAll('[data-margin]')) {
-  input.addEventListener('change', () => {
-    const key = $('margin-sheet').value;
-    if (Number.isFinite(input.valueAsNumber)) {
-      const value = clamp(input.valueAsNumber, 0, 90);
-      const edge = input.dataset.margin;
-      if (key) {
-        const overrides = { ...state.sheetMargins.get(key) };
-        if (value === state.margins[edge]) delete overrides[edge];
-        else overrides[edge] = value;
-        if (Object.keys(overrides).length) state.sheetMargins.set(key, overrides);
-        else state.sheetMargins.delete(key);
-      } else {
-        state.margins = { ...state.margins, [edge]: value };
-      }
-    }
+const marginInputs = document.querySelectorAll('[data-margin]');
+const marginAll = $('margin-all');
+
+function renderMarginSettings(activeInput) {
+  const margin = state.margins;
+  for (const input of marginInputs) {
+    if (input !== activeInput) input.value = margin[input.dataset.margin];
+  }
+  if (marginAll !== activeInput) {
+    marginAll.value = edges.every((edge) => margin[edge] === margin.top) ? margin.top : '';
+  }
+}
+
+$('margin-settings').addEventListener('click', () => void showPreview(true));
+for (const input of [marginAll, ...marginInputs]) {
+  input.addEventListener('input', () => {
+    if (!Number.isFinite(input.valueAsNumber)) return;
+    const value = clamp(input.valueAsNumber, 0, 90);
+    const changedEdges = input === marginAll ? edges : [input.dataset.margin];
+    if (changedEdges.every((edge) => state.margins[edge] === value)) return;
+    for (const edge of changedEdges) state.margins[edge] = value;
+    renderMarginSettings(input);
     renderGrid();
     renderPreview();
   });
+  input.addEventListener('blur', () => renderMarginSettings());
 }
-$('reset-margin').addEventListener('click', () => {
-  state.sheetMargins.delete($('margin-sheet').value);
-  renderGrid();
-  renderPreview();
-  $('margin-sheet').focus();
-});
 for (const id of ['save', 'preview-save']) $(id).addEventListener('click', savePdf);
 for (const id of ['print', 'preview-print']) $(id).addEventListener('click', printPages);
 nodes.dialog.addEventListener('close', () => {

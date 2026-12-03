@@ -44,7 +44,7 @@ export function paperLayout({ orientation, rows, cols, margins, sheetMargins }) 
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const key = row + ':' + col;
-      const margin = { ...margins, ...sheetMargins.get(key) };
+      const margin = { ...margins, ...sheetMargins?.get(key) };
       columnWidths[col] = Math.min(columnWidths[col], w - margin.left - margin.right);
       rowHeights[row] = Math.min(rowHeights[row], h - margin.top - margin.bottom);
       tiles.push({ row, col, key, margin });
