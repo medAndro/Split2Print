@@ -20,7 +20,6 @@ const icons = {
   image: 'M3 4h18v16H3zm0 12 5-5 4 4 3-2 6 5M16 9h.01',
   lock: 'M6 10h12v11H6zm2 0V7a4 4 0 0 1 8 0v3m-4 4v3',
   close: 'm6 6 12 12M18 6 6 18',
-  hide: 'M3 3l18 18M2 12s4-6 10-6c6 0 10 6 10 6s-4 6-10 6S2 12 2 12z',
   up: 'M12 19V5m-6 6 6-6 6 6',
   down: 'M12 5v14m-6-6 6 6 6-6',
   trash: 'M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7',
@@ -69,7 +68,7 @@ function renderPlacement(updateInputs = true) {
     }
     nodes.selection.style.setProperty('--selection-height', state.box.h * state.scale + 'px');
   }
-  nodes.selection.hidden = !state.selected || !state.source?.visible;
+  nodes.selection.hidden = !state.selected || !state.source;
   if (updateInputs) {
     for (const key of positionKeys) $(key).value = state.source ? millimetres(state.box[key]) : '';
   }
@@ -102,7 +101,6 @@ function renderGrid() {
   const { width, height, tiles, rowHeights, columnWidths } = dimensions();
   $('measure-width').textContent = millimetres(width) + ' mm';
   $('measure-height').textContent = millimetres(height) + ' mm';
-  $('total-size').textContent = `${millimetres(width)} × ${millimetres(height)} mm`;
   for (const button of document.querySelectorAll('[data-orientation]')) {
     button.setAttribute('aria-pressed', String(button.dataset.orientation === state.orientation));
   }
@@ -130,12 +128,10 @@ function renderGrid() {
 function attachImage(source) {
   source.image.setAttribute('role', 'img');
   source.image.setAttribute('aria-label', source.name);
-  source.image.hidden = !source.visible;
 }
 
 function addSource(source) {
   source.box = { x: 0, y: 0, w: 0, h: 0 };
-  source.visible = true;
   attachImage(source);
   state.layers.push(source);
   state.source = source;
@@ -161,20 +157,13 @@ function refreshLayers(focusLayer = false) {
     choose.setAttribute('aria-label', source.name);
     choose.title = source.name;
     choose.addEventListener('click', () => selectSource(source));
-    const toggle = document.createElement('button');
-    toggle.className = 'icon-button layer-visibility';
-    toggle.addEventListener('click', () => {
-      source.visible = !source.visible;
-      source.image.hidden = !source.visible;
-      refreshSelection();
-    });
     const remove = document.createElement('button');
     remove.className = 'icon-button layer-remove';
     remove.title = '레이어 삭제';
     remove.setAttribute('aria-label', source.name + ' 삭제');
     remove.append(makeIcon('trash'));
     remove.addEventListener('click', () => removeSource(source));
-    row.append(choose, toggle, remove);
+    row.append(choose, remove);
     return row;
   }));
   refreshSelection();
@@ -184,18 +173,12 @@ function refreshLayers(focusLayer = false) {
 function refreshSelection() {
   const source = state.source;
   $('placement').disabled = !source;
-  $('layers-empty').hidden = state.layers.length > 0;
   $('board-empty').hidden = state.layers.length > 0;
   const index = state.layers.indexOf(source);
   [...$('layers').children].forEach((row, i) => {
     const layer = state.layers[state.layers.length - i - 1];
-    const [choose, toggle, remove] = row.children;
+    const [choose, remove] = row.children;
     choose.setAttribute('aria-pressed', String(layer === source));
-    toggle.replaceChildren(makeIcon(layer.visible ? 'eye' : 'hide'));
-    toggle.setAttribute('aria-label', layer.name + ' 표시');
-    toggle.setAttribute('aria-pressed', String(layer.visible));
-    toggle.title = layer.visible ? '레이어 숨기기' : '레이어 표시';
-    toggle.disabled = busy;
     remove.disabled = busy;
   });
   $('layer-up').disabled = busy || index < 0 || index === state.layers.length - 1;
@@ -288,7 +271,7 @@ function setBusy(value) {
 }
 
 function updateActions() {
-  const hasOutput = state.layers.some((source) => source.visible);
+  const hasOutput = state.layers.length > 0;
   for (const id of ['save', 'print', 'preview-save', 'preview-print']) $(id).disabled = busy || !hasOutput;
   for (const button of fileButtons) button.disabled = busy;
   for (const id of ['preview', 'margin-settings']) $(id).disabled = busy;
@@ -465,7 +448,7 @@ async function loadFiles(files) {
 }
 
 function snapshot() {
-  const layers = state.layers.filter((source) => source.visible).map(({ image, box, name }) => ({
+  const layers = state.layers.map(({ image, box, name }) => ({
     image, box: { ...box }, name,
   }));
   return { ...dimensions(), layers };
@@ -780,6 +763,23 @@ for (const { key, button, input } of sizeLabels) {
   });
 }
 $('grid').addEventListener('change', () => { state.showGrid = $('grid').checked; nodes.guides.hidden = !state.showGrid; });
+const placementHelp = $('placement-help');
+const placementHelpToggle = $('placement-help-toggle');
+function togglePlacementHelp(open) {
+  placementHelp.hidden = !open;
+  placementHelpToggle.setAttribute('aria-expanded', String(open));
+  if (open) placementHelpToggle.setAttribute('aria-describedby', placementHelp.id);
+  else placementHelpToggle.removeAttribute('aria-describedby');
+}
+placementHelpToggle.addEventListener('click', () => togglePlacementHelp(placementHelp.hidden));
+document.addEventListener('click', (event) => {
+  if (!placementHelp.hidden && !placementHelpToggle.contains(event.target) && !placementHelp.contains(event.target)) {
+    togglePlacementHelp(false);
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !placementHelp.hidden) togglePlacementHelp(false);
+});
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
 $('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
