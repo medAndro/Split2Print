@@ -130,10 +130,34 @@
         <ul id="layers" class="layer-list" aria-label="{{layerList}}"></ul>
         <label class="check"><input type="checkbox" id="grid" checked> {{showGrid}}</label>
       </section>
-      <footer class="settings-section"><a class="legal-link" href="{{licensesPath}}">{{licenses}}</a></footer>
+      <footer class="settings-section editor-info">
+        <a id="open-about" class="legal-link" href="{{aboutPath}}" aria-haspopup="dialog" aria-controls="about-dialog">{{serviceAbout}}</a>
+        <a class="legal-link" href="{{privacyPath}}" hreflang="{{privacyLocale}}" target="_blank" rel="noopener">{{privacyPolicy}}</a>
+      </footer>
     </aside>
   </main>
   <div id="notice" class="notice" role="status" hidden></div>
+  <dialog id="about-dialog" aria-labelledby="about-title" aria-describedby="about-intro">
+    <div class="dialog-head">
+      <h2 id="about-title">{{serviceAbout}}</h2>
+      <button id="close-about" class="icon-button" type="button" data-icon="close" aria-label="{{closeAbout}}"></button>
+    </div>
+    <div class="about-content">
+      <p id="about-intro">{{aboutIntro}}</p>
+      <p>{{aboutAudience}}</p>
+      <dl class="about-contact">
+        <dt>{{createdBy}}</dt><dd><a href="https://github.com/medAndro/Split2Print" target="_blank" rel="noopener">medAndro</a></dd>
+        <dt>{{contact}}</dt><dd><a href="mailto:{{contactEmail}}">{{contactEmail}}</a></dd>
+      </dl>
+      <ul class="about-links">
+        <li><a href="{{aboutPath}}" target="_blank" rel="noopener">{{aboutPage}}</a></li>
+        <li><a href="{{guidePath}}" target="_blank" rel="noopener">{{guide}}</a></li>
+        <li><a href="{{noticesPath}}" target="_blank" rel="noopener">{{notices}}</a></li>
+        <li><a href="{{licensesPath}}" target="_blank" rel="noopener">{{licenses}}</a></li>
+        <li><a href="{{privacyPath}}" hreflang="{{privacyLocale}}" target="_blank" rel="noopener">{{privacyPolicy}}</a></li>
+      </ul>
+    </div>
+  </dialog>
   <dialog id="paper-dialog" aria-labelledby="paper-title">
     <div class="dialog-head">
       <h2 id="paper-title">{{paperPicker}}</h2>

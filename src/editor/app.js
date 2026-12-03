@@ -1034,6 +1034,14 @@ languagePicker.addEventListener('keydown', (event) => {
   languageToggle.focus();
 });
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
+const aboutDialog = $('about-dialog');
+$('open-about').addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  aboutDialog.showModal();
+});
+$('close-about').addEventListener('click', () => aboutDialog.close());
+
 const paperChoices = new Map(paperPresets.map((preset) => {
   const button = document.createElement('button');
   button.type = 'button';

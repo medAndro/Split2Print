@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{infoTitle}} — {{siteName}}</title>
+  <meta name="description" content="{{infoIntro}}">
+  <link rel="canonical" href="{{canonical}}">
+  {{alternates}}
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="{{pageFont}}">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="info-document">
+    <div class="info-document-nav">
+      <a href="{{homePath}}">{{editor}}</a>
+      {{infoLanguage}}
+    </div>
+    <h1>{{infoTitle}}</h1>
+    <p class="info-intro">{{infoIntro}}</p>
+    {{infoSections}}
+    {{infoGuide}}
+    {{infoContact}}
+  </main>
+</body>
+</html>

@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteAssets } from './site-assets.mjs';
-import { renderPage, sitePages } from './site-pages.mjs';
+import { renderPage, siteDiscovery, sitePages } from './site-pages.mjs';
 import worker from '../src/worker.js';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
@@ -22,6 +22,12 @@ function findAsset(path) {
 createServer(async (request, response) => {
   try {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1);
+    const discovery = siteDiscovery.get(path);
+    if (discovery) {
+      response.writeHead(200, { 'Content-Type': discovery.type });
+      response.end(discovery.body);
+      return;
+    }
     if (path === 'api/paper-default') {
       const result = await worker.fetch(new Request(`http://localhost/${path}`));
       response.writeHead(result.status, Object.fromEntries(result.headers));

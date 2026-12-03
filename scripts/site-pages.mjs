@@ -2,9 +2,11 @@ import { readFile } from 'node:fs/promises';
 import { defaultPaper } from '../src/editor/layout.js';
 import { message } from '../src/i18n/messages.js';
 import { languages, locales } from '../src/i18n/locales.js';
+import { siteInfo } from '../src/i18n/site-info.js';
 import { fontFacesForText, localeFonts } from './site-fonts.mjs';
 
 const siteUrl = 'https://split2print.com';
+const contactEmail = 'admin@split2print.com';
 
 export const sitePages = new Map([
   ['index.html', { name: 'index', locale: 'ko', detectLocale: true }],
@@ -14,12 +16,37 @@ for (const locale of locales) {
   sitePages.set(`${locale}/index.html`, { name: 'index', locale });
   sitePages.set(`${locale}/licenses.html`, { name: 'licenses', locale });
 }
+for (const [section, translations] of Object.entries(siteInfo)) {
+  for (const locale of Object.keys(translations)) {
+    sitePages.set(`${locale}/${section}/index.html`, { name: 'information', locale, section });
+  }
+}
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeMarkup = (value) => value.replace(/[&<>"']/g, (character) => entities[character]);
 
-export async function renderPage({ name, locale, detectLocale }) {
+const sitemapUrls = [...sitePages.keys()]
+  .filter((path) => path !== 'index.html' && path !== 'licenses.html')
+  .map((path) => `  <url><loc>${escapeMarkup(siteUrl + '/' + path.replace(/index\.html$/, ''))}</loc></url>`);
+
+export const siteDiscovery = new Map([
+  ['robots.txt', {
+    type: 'text/plain; charset=utf-8',
+    body: `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`,
+  }],
+  ['sitemap.xml', {
+    type: 'application/xml; charset=utf-8',
+    body: ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...sitemapUrls, '</urlset>', ''].join('\n'),
+  }],
+]);
+
+export async function renderPage({ name, locale, detectLocale, section }) {
   const homePath = `/${locale}/`;
+  const information = section ? siteInfo[section][locale] : null;
+  const alternateLocales = section ? Object.keys(siteInfo[section]) : locales;
+  const pagePath = (code) => `/${code}/${section ? section + '/' : name === 'licenses' ? 'licenses.html' : ''}`;
+  const privacyLocale = locale === 'ko' ? 'ko' : 'en';
   const language = languages[locale];
   const font = localeFonts[locale];
   const menuFontRules = name === 'index'
@@ -29,21 +56,31 @@ export async function renderPage({ name, locale, detectLocale }) {
   const settings = {
     locale: language.tag,
     homePath,
-    canonical: siteUrl + homePath,
+    canonical: siteUrl + pagePath(locale),
     ogLocale: language.region,
     shareImage: `${siteUrl}/share/home-${locale}.png`,
     licensesPath: `${homePath}licenses.html`,
+    aboutPath: `${homePath}about/`,
+    guidePath: `${homePath}guide/`,
+    noticesPath: `${homePath}notices/`,
+    privacyPath: `/${privacyLocale}/privacy/`,
+    privacyLocale,
+    contactEmail,
     pageFont: font ? `/vendor/${font.id}/index.css` : '/vendor/pretendard/pretendardvariable-dynamic-subset.css',
     paperSize: defaultPaper.name,
     paperSizeLabel: message(locale, 'paperSizeButton', { paper: defaultPaper.name }),
     print: message(locale, 'print', { paper: defaultPaper.name }),
   };
+  if (information) {
+    settings.infoTitle = information.title;
+    settings.infoIntro = information.intro;
+  }
   const fragments = {
     menuFonts: menuFontRules ? `<style>\n${menuFontRules}\n</style>` : '',
     detectScript: detectLocale ? '<script type="module" src="/i18n/detect.js"></script>' : '',
-    alternates: locales.map((code) =>
-      `<link rel="alternate" hreflang="${languages[code].tag}" href="${siteUrl}/${code}/">`).join('\n  ')
-      + `\n  <link rel="alternate" hreflang="x-default" href="${siteUrl}/">`,
+    alternates: alternateLocales.map((code) =>
+      `<link rel="alternate" hreflang="${languages[code].tag}" href="${siteUrl}${pagePath(code)}">`).join('\n  ')
+      + `\n  <link rel="alternate" hreflang="x-default" href="${siteUrl}${name === 'index' ? '/' : pagePath('en')}">`,
     ogAlternates: locales.filter((code) => code !== locale).map((code) =>
       `<meta property="og:locale:alternate" content="${languages[code].region}">`).join('\n  '),
     languageOptions: [locale, ...locales.filter((code) => code !== locale)].map((code) => {
@@ -52,6 +89,20 @@ export async function renderPage({ name, locale, detectLocale }) {
       return `<li><a href="/${code}/" lang="${option.tag}" hreflang="${option.tag}" rel="noopener"${current}>${escapeMarkup(option.name)}</a></li>`;
     }).join('\n          '),
   };
+  if (information) {
+    fragments.infoSections = information.sections.map(([heading, paragraph]) =>
+      `<section><h2>${escapeMarkup(heading)}</h2><p>${escapeMarkup(paragraph)}</p></section>`).join('\n    ');
+    const otherLanguage = locale === 'ko' ? 'en' : 'ko';
+    fragments.infoLanguage = section === 'privacy'
+      ? `<a href="${pagePath(otherLanguage)}" lang="${otherLanguage}" hreflang="${otherLanguage}">${languages[otherLanguage].name}</a>`
+      : '';
+    fragments.infoContact = section === 'privacy'
+      ? `<p class="info-contact"><a href="mailto:${contactEmail}">${contactEmail}</a></p>`
+      : '';
+    fragments.infoGuide = section === 'about'
+      ? `<p class="info-contact"><a href="${settings.guidePath}">${escapeMarkup(message(locale, 'guide'))}</a></p>`
+      : '';
+  }
   const template = await readFile(new URL(`../src/pages/${name}.html`, import.meta.url), 'utf8');
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (Object.hasOwn(fragments, key)) return fragments[key];
