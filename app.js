@@ -622,7 +622,7 @@ async function showPreview(focusMargins = false) {
     renderMarginSettings();
     renderPreview();
     nodes.dialog.showModal();
-    if (focusMargins) marginAll.focus();
+    if (focusMargins) marginSteps.find((button) => !button.disabled)?.focus();
   } catch {
     releaseImageUrls(previewUrls);
     previewUrls = null;
@@ -813,29 +813,45 @@ nodes.desk.addEventListener('drop', (event) => {
 $('preview').addEventListener('click', () => void showPreview());
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
 const marginInputs = document.querySelectorAll('[data-margin]');
-const marginAll = $('margin-all');
+const marginSteps = [...document.querySelectorAll('[data-margin-step]')];
+const marginLimit = 90;
 
 function renderMarginSettings(activeInput) {
   const margin = state.margins;
   for (const input of marginInputs) {
     if (input !== activeInput) input.value = margin[input.dataset.margin];
   }
-  if (marginAll !== activeInput) {
-    marginAll.value = edges.every((edge) => margin[edge] === margin.top) ? margin.top : '';
+  for (const button of marginSteps) {
+    const limit = Number(button.dataset.marginStep) < 0 ? 0 : marginLimit;
+    button.disabled = edges.every((edge) => margin[edge] === limit);
   }
 }
 
+function refreshMargins(activeInput) {
+  renderMarginSettings(activeInput);
+  renderGrid();
+  renderPreview();
+}
+
 $('margin-settings').addEventListener('click', () => void showPreview(true));
-for (const input of [marginAll, ...marginInputs]) {
+for (const button of marginSteps) {
+  button.addEventListener('click', () => {
+    const delta = Number(button.dataset.marginStep);
+    for (const edge of edges) {
+      const value = Number((state.margins[edge] + delta).toPrecision(15));
+      state.margins[edge] = clamp(value, 0, marginLimit);
+    }
+    refreshMargins();
+  });
+}
+for (const input of marginInputs) {
   input.addEventListener('input', () => {
     if (!Number.isFinite(input.valueAsNumber)) return;
-    const value = clamp(input.valueAsNumber, 0, 90);
-    const changedEdges = input === marginAll ? edges : [input.dataset.margin];
-    if (changedEdges.every((edge) => state.margins[edge] === value)) return;
-    for (const edge of changedEdges) state.margins[edge] = value;
-    renderMarginSettings(input);
-    renderGrid();
-    renderPreview();
+    const value = clamp(input.valueAsNumber, 0, marginLimit);
+    const edge = input.dataset.margin;
+    if (state.margins[edge] === value) return;
+    state.margins[edge] = value;
+    refreshMargins(input);
   });
   input.addEventListener('blur', () => renderMarginSettings());
 }

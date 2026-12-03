@@ -211,13 +211,13 @@ dialog::backdrop { background: #17292c77; }
 .dialog-footer { justify-content: flex-end; }
 #preview-status { margin-right: auto; font-size: .875rem; color: var(--muted); }
 #preview-status.error { color: #8d3025; }
-.margin-panel { display: grid; gap: .75rem; padding: .8rem 1.25rem; border-top: 1px solid var(--line); }
-.margin-fields { display: flex; align-items: center; gap: .55rem .75rem; flex-wrap: wrap; }
-.margin-fields input { min-height: 2.3rem; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: .35rem; background: white; }
-.margin-fields label { font-size: .875rem; display: inline-flex; gap: .35rem; align-items: center; }
-.margin-fields input { width: 4rem; font-variant-numeric: tabular-nums; }
-.margin-edges { min-width: 0; margin: 0; padding: 0; border: 0; }
-.margin-edges legend { padding: 0 0 .5rem; font-size: .875rem; font-weight: 700; }
+.margin-panel { padding: .8rem 1.25rem; border-top: 1px solid var(--line); }
+.margin-unit { font-size: .75rem; }
+.margin-fields { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr)); gap: .65rem; max-width: 25rem; margin-inline: auto; }
+.margin-fields label, .margin-adjust { display: grid; gap: .35rem; color: var(--muted); font-size: .875rem; text-align: center; white-space: nowrap; }
+.margin-adjust-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+.margin-adjust-buttons button { width: 100%; }
+.margin-fields input { width: 100%; min-width: 0; min-height: 2.5rem; padding: .35rem .25rem; border: 1px solid var(--line); border-radius: .35rem; background: white; text-align: center; font-variant-numeric: tabular-nums; }
 .preview-pages { max-height: 62dvh; overflow: auto; scrollbar-gutter: stable; display: grid; grid-template-columns: repeat(var(--preview-cols, 2), minmax(0, 12.5rem)); justify-content: center; align-content: start; gap: 1rem; padding: 1rem 1.25rem; background: var(--desk); }
 .preview-pages figure { margin: 0; text-align: center; }
 .preview-pages figcaption { margin-top: .35rem; color: var(--muted); font-size: .8125rem; }
@@ -249,7 +249,7 @@ dialog::backdrop { background: #17292c77; }
   .desk { padding-inline: 2rem; }
   #zoom-fit, #margin-settings { padding-inline: .75rem; }
   .zoom-controls output { min-width: 2.4rem; }
-  .margin-edges label { flex: 1 1 42%; justify-content: space-between; }
+  .margin-fields { gap: .4rem; }
   .margin-panel, .dialog-head, .dialog-footer { padding-inline: .85rem; }
   .pdf-choices { padding-inline: .85rem; }
   .dialog-footer { flex-wrap: wrap; }
@@ -257,6 +257,8 @@ dialog::backdrop { background: #17292c77; }
   .preview-pages { grid-template-columns: repeat(var(--mobile-preview-cols, 2), minmax(0, 13.75rem)); gap: .7rem; }
 }
 @media (max-width: 480px) {
+  .margin-fields input { appearance: textfield; }
+  .margin-fields input::-webkit-inner-spin-button { appearance: none; }
   .actions { width: 100%; }
   .actions button, .actions .primary { flex: 1; padding-inline: .35rem; font-size: .8125rem; }
   .actions .icon { display: none; }
