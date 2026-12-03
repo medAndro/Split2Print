@@ -8,6 +8,7 @@ const pretendardRoot = 'node_modules/pretendard/dist/';
 export const siteAssets = new Map([
   ['app.js', 'src/editor/app.js'],
   ['layout.js', 'src/editor/layout.js'],
+  ['preferences.js', 'src/preferences.js'],
   ['i18n/messages.js', 'src/i18n/messages.js'],
   ['i18n/extra-messages.js', 'src/i18n/extra-messages.js'],
   ['i18n/locales.js', 'src/i18n/locales.js'],

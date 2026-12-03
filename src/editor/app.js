@@ -1,5 +1,6 @@
 import { clamp, defaultPaper, edges, intersects, paperLayout, paperPresets, resizeBox } from './layout.js';
 import { message } from '../i18n/messages.js';
+import { readPreferences, savePreferences } from '../preferences.js';
 
 const t = (key, values) => message(document.documentElement.lang, key, values);
 
@@ -47,10 +48,20 @@ function makeIcon(name) {
 }
 for (const element of document.querySelectorAll('[data-icon]')) element.prepend(makeIcon(element.dataset.icon));
 
+const preferences = readPreferences();
+const savedPaper = paperPresets.find(({ name }) => name === preferences.paper);
+const isGridCount = (value) => Number.isInteger(value) && value >= 1 && value <= 10;
 const state = {
-  paper: defaultPaper, orientation: 'landscape', rows: 2, cols: 2, zoom: 1, scale: 1,
-  showGrid: true, selected: false, layers: [], source: null,
-  margins: { top: 5, right: 5, bottom: 5, left: 5 },
+  paper: savedPaper ?? defaultPaper,
+  orientation: preferences.orientation === 'portrait' ? 'portrait' : 'landscape',
+  rows: isGridCount(preferences.rows) ? preferences.rows : 2,
+  cols: isGridCount(preferences.cols) ? preferences.cols : 2,
+  zoom: Number.isFinite(preferences.zoom) ? clamp(preferences.zoom, 0.5, 3) : 1,
+  scale: 1, showGrid: preferences.showGrid !== false, selected: false, layers: [], source: null,
+  margins: Object.fromEntries(edges.map((edge) => {
+    const value = preferences.margins?.[edge];
+    return [edge, Number.isFinite(value) ? Math.max(0, value) : 5];
+  })),
   get box() { return this.source?.box; },
   set box(value) { this.source.box = value; },
 };
@@ -884,14 +895,17 @@ for (const button of document.querySelectorAll('[data-orientation]')) {
   button.addEventListener('click', () => {
     state.orientation = button.dataset.orientation;
     renderGrid();
+    savePreferences({ orientation: state.orientation, margins: state.margins });
   });
 }
 for (const id of ['rows', 'cols']) {
+  $(id).value = state[id];
   $(id).addEventListener('input', () => {
     const value = $(id).valueAsNumber;
-    if (Number.isInteger(value) && value >= 1 && value <= 10) {
+    if (isGridCount(value)) {
       state[id] = value;
       renderGrid();
+      savePreferences({ [id]: value });
     }
   });
   $(id).addEventListener('change', () => { $(id).value = state[id]; });
@@ -902,6 +916,7 @@ for (const button of document.querySelectorAll('[data-step]')) {
     state[id] = clamp(state[id] + Number(delta), 1, 10);
     $(id).value = state[id];
     renderGrid();
+    savePreferences({ [id]: state[id] });
     if (button.disabled) $(id).focus();
   });
 }
@@ -949,12 +964,21 @@ for (const { key, button, input } of sizeLabels) {
     finish(event.key === 'Enter', true);
   });
 }
-$('grid').addEventListener('change', () => { state.showGrid = $('grid').checked; nodes.guides.hidden = !state.showGrid; });
+$('grid').checked = state.showGrid;
+$('grid').addEventListener('change', () => {
+  state.showGrid = $('grid').checked;
+  nodes.guides.hidden = !state.showGrid;
+  savePreferences({ showGrid: state.showGrid });
+});
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
 $('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
 for (const [id, step] of [['zoom-in', 0.25], ['zoom-out', -0.25]]) {
-  $(id).addEventListener('click', () => { state.zoom = clamp(state.zoom + step, 0.5, 3); renderStage(); });
+  $(id).addEventListener('click', () => {
+    state.zoom = clamp(state.zoom + step, 0.5, 3);
+    renderStage();
+    savePreferences({ zoom: state.zoom });
+  });
 }
 for (const button of fileButtons) button.addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', () => {
@@ -994,6 +1018,7 @@ window.addEventListener('resize', alignLanguageMenu);
 new ResizeObserver(alignLanguageMenu).observe(languagePicker.parentElement);
 for (const link of languagePicker.querySelectorAll('a')) {
   link.addEventListener('click', (event) => {
+    savePreferences({ locale: link.getAttribute('hreflang').toLowerCase() });
     if (link.hasAttribute('aria-current')) event.preventDefault();
     else link.target = state.layers.length ? '_blank' : '_self';
     languagePicker.open = false;
@@ -1022,11 +1047,12 @@ const paperChoices = new Map(paperPresets.map((preset) => {
     paperWasChosen = true;
     state.paper = preset;
     renderGrid();
+    savePreferences({ paper: preset.name, margins: state.margins });
     paperDialog.close();
   });
   return [preset.name, button];
 }));
-let paperWasChosen = false;
+let paperWasChosen = Boolean(savedPaper);
 let preferredPapers = [];
 const paperOptions = $('paper-presets');
 paperOptions.append(...paperChoices.values());
@@ -1051,7 +1077,7 @@ async function applyInitialPaper() {
       renderGrid();
     }
   } catch {
-    // Static hosting and unavailable geolocation both start with A4.
+    // Keep the initial paper when geolocation is unavailable.
   }
 }
 
@@ -1081,6 +1107,7 @@ function refreshMargins(activeInput) {
   renderMarginSettings(activeInput);
   renderGrid();
   renderPreview();
+  savePreferences({ margins: state.margins });
 }
 
 $('margin-settings').addEventListener('click', () => void showPreview(true));
