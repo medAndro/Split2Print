@@ -5,6 +5,7 @@ const t = (key, values) => message(document.documentElement.lang, key, values);
 
 const $ = (id) => document.getElementById(id);
 const fileButtons = ['open', 'top-open', 'board-empty'].map($);
+const layerList = $('layers');
 const nodes = {
   board: $('board'), stage: $('stage'), desk: $('desk'), guides: $('guides'),
   artwork: $('artwork'), selection: $('selection'), dialog: $('preview-dialog'),
@@ -21,10 +22,7 @@ const icons = {
   portrait: 'M6 3h12v18H6z', landscape: 'M3 6h18v12H3z',
   center: 'M12 3v4m0 10v4M3 12h4m10 0h4M8 8h8v8H8z',
   image: 'M3 4h18v16H3zm0 12 5-5 4 4 3-2 6 5M16 9h.01',
-  lock: 'M6 10h12v11H6zm2 0V7a4 4 0 0 1 8 0v3m-4 4v3',
   close: 'm6 6 12 12M18 6 6 18',
-  up: 'M12 19V5m-6 6 6-6 6 6',
-  down: 'M12 5v14m-6-6 6 6 6-6',
   trash: 'M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7',
 };
 function makeIcon(name) {
@@ -142,9 +140,14 @@ function addSource(source) {
   fitSource(.9);
 }
 
+let layerDrag;
+let draggedLayerButton;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
 function refreshLayers(focusLayer = false) {
+  finishLayerDrag();
   nodes.artwork.replaceChildren(...state.layers.map((source) => source.image));
-  $('layers').replaceChildren(...[...state.layers].reverse().map((source) => {
+  layerList.replaceChildren(...[...state.layers].reverse().map((source) => {
     const row = document.createElement('li');
     const choose = document.createElement('button');
     choose.className = 'layer';
@@ -158,8 +161,9 @@ function refreshLayers(focusLayer = false) {
       choose.append(page);
     }
     choose.setAttribute('aria-label', source.name);
-    choose.title = source.name;
-    choose.addEventListener('click', () => selectSource(source));
+    choose.addEventListener('click', (event) => {
+      if (event.detail === 0 || draggedLayerButton !== choose) selectSource(source);
+    });
     const remove = document.createElement('button');
     remove.className = 'icon-button layer-remove';
     remove.title = t('removeLayer');
@@ -170,22 +174,25 @@ function refreshLayers(focusLayer = false) {
     return row;
   }));
   refreshSelection();
-  if (focusLayer) ($('layers').querySelector('[aria-pressed="true"]') ?? $('top-open')).focus({ preventScroll: true });
+  if (focusLayer) (layerList.querySelector('[aria-pressed="true"]') ?? $('top-open')).focus({ preventScroll: true });
 }
 
 function refreshSelection() {
   const source = state.source;
+  const sortable = !busy && state.layers.length > 1;
+  layerList.classList.toggle('is-sortable', sortable);
+  if (!sortable) finishLayerDrag();
   $('placement').disabled = !source;
   $('board-empty').hidden = state.layers.length > 0;
-  const index = state.layers.indexOf(source);
-  [...$('layers').children].forEach((row, i) => {
+  [...layerList.children].forEach((row, i) => {
     const layer = state.layers[state.layers.length - i - 1];
     const [choose, remove] = row.children;
+    choose.title = sortable ? layer.name + '\n' + t('layerReorder') : layer.name;
+    if (sortable) choose.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown');
+    else choose.removeAttribute('aria-keyshortcuts');
     choose.setAttribute('aria-pressed', String(layer === source));
     remove.disabled = busy;
   });
-  $('layer-up').disabled = busy || index < 0 || index === state.layers.length - 1;
-  $('layer-down').disabled = busy || index <= 0;
   updateActions();
   renderPlacement();
 }
@@ -196,12 +203,173 @@ function selectSource(source) {
   refreshSelection();
 }
 
-function moveSource(delta) {
-  const index = state.layers.indexOf(state.source);
-  if (index < 0 || !state.layers[index + delta]) return;
-  [state.layers[index], state.layers[index + delta]] = [state.layers[index + delta], state.layers[index]];
-  refreshLayers(true);
+function reorderLayer(row, targetIndex) {
+  const rows = [...layerList.children];
+  const fromIndex = rows.indexOf(row);
+  const target = rows[targetIndex];
+  if (busy || fromIndex < 0 || !target || row === target) return;
+  const last = rows.length - 1;
+  const source = state.layers[last - fromIndex];
+  const neighbor = state.layers[last - targetIndex];
+  state.layers.splice(last - fromIndex, 1);
+  state.layers.splice(last - targetIndex, 0, source);
+  if (targetIndex < fromIndex) {
+    target.before(row);
+    neighbor.image.after(source.image);
+  } else {
+    target.after(row);
+    neighbor.image.before(source.image);
+  }
 }
+
+function startLayerDrag(button, y) {
+  if (!button || layerDrag || !layerList.classList.contains('is-sortable')) return;
+  layerDrag = { button, row: button.parentElement, startY: y, y };
+  return layerDrag;
+}
+
+function liftLayer() {
+  const drag = layerDrag;
+  drag.rows = [...layerList.children];
+  drag.rows.forEach((row) => row.getAnimations().forEach((animation) => animation.cancel()));
+  drag.index = drag.rows.indexOf(drag.row);
+  drag.tops = drag.rows.map((row) => row.offsetTop);
+  drag.centers = drag.rows.map((row, i) => drag.tops[i] + row.offsetHeight / 2);
+  drag.grabOffset = drag.startY - drag.row.getBoundingClientRect().top;
+  drag.targetIndex = drag.index;
+  drag.row.classList.add('is-dragging');
+  layerList.classList.add('is-reordering');
+  updateLayerDrag();
+}
+
+function updateLayerDrag() {
+  const drag = layerDrag;
+  const { top, bottom } = layerList.getBoundingClientRect();
+  if (drag.y < drag.startY && drag.y < top + 20) layerList.scrollTop -= 8;
+  else if (drag.y > drag.startY && drag.y > bottom - 20) layerList.scrollTop += 8;
+  positionLayerDrag(top);
+  drag.frame = requestAnimationFrame(updateLayerDrag);
+}
+
+function positionLayerDrag(top) {
+  const drag = layerDrag;
+  const start = drag.tops[drag.index];
+  const last = drag.rows.length - 1;
+  const position = clamp(drag.y - top - drag.grabOffset + layerList.scrollTop, drag.tops[0], drag.tops[last]);
+  const center = position + drag.row.offsetHeight / 2;
+  let target = drag.index;
+  while (target > 0 && center <= drag.centers[target - 1]) target--;
+  while (target < last && center >= drag.centers[target + 1]) target++;
+  if (drag.targetIndex !== target) {
+    drag.rows.forEach((row, i) => {
+      if (i === drag.index) return;
+      const slot = target <= i && i < drag.index ? i + 1 : drag.index < i && i <= target ? i - 1 : i;
+      row.style.transform = slot === i ? '' : `translateY(${drag.tops[slot] - drag.tops[i]}px)`;
+    });
+    drag.targetIndex = target;
+  }
+  drag.row.style.transform = `translateY(${position - start}px)`;
+}
+
+function finishLayerDrag(apply = false) {
+  if (!layerDrag) return;
+  if (apply && layerDrag.rows) positionLayerDrag(layerList.getBoundingClientRect().top);
+  const { row, button, pointer, hold, frame, rows, targetIndex } = layerDrag;
+  layerDrag = null;
+  clearTimeout(hold);
+  if (pointer !== undefined && button.hasPointerCapture(pointer)) button.releasePointerCapture(pointer);
+  if (!rows) return;
+  draggedLayerButton = button;
+  cancelAnimationFrame(frame);
+  const focused = document.activeElement === button;
+  const currentTops = reducedMotion.matches ? null : rows.map((item) => item.getBoundingClientRect().top);
+  layerList.classList.remove('is-reordering');
+  row.classList.remove('is-dragging');
+  rows.forEach((item) => { item.style.transform = ''; });
+  if (apply) reorderLayer(row, targetIndex);
+  if (focused) button.focus({ preventScroll: true });
+  currentTops?.forEach((top, i) => {
+    const item = rows[i];
+    const dy = top - item.getBoundingClientRect().top;
+    if (Math.abs(dy) > 1) item.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+      duration: 150, easing: 'cubic-bezier(.2, .7, .3, 1)',
+    });
+  });
+}
+
+layerList.addEventListener('pointerdown', (event) => {
+  if (event.pointerType === 'touch' || event.button !== 0 || !event.isPrimary) return;
+  draggedLayerButton = null;
+  const drag = startLayerDrag(event.target.closest('.layer'), event.clientY);
+  if (!drag) return;
+  drag.pointer = event.pointerId;
+  drag.button.setPointerCapture(event.pointerId);
+});
+
+layerList.addEventListener('pointermove', (event) => {
+  if (event.pointerId !== layerDrag?.pointer) return;
+  layerDrag.y = event.clientY;
+  if (!layerDrag.rows && Math.abs(layerDrag.y - layerDrag.startY) >= 5) liftLayer();
+});
+
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  layerList.addEventListener(type, (event) => {
+    if (event.pointerId !== layerDrag?.pointer) return;
+    if (type === 'pointerup') layerDrag.y = event.clientY;
+    finishLayerDrag(type === 'pointerup');
+  });
+}
+
+layerList.addEventListener('touchstart', (event) => {
+  if (event.touches.length !== 1) {
+    if (layerDrag?.touch !== undefined) finishLayerDrag();
+    return;
+  }
+  draggedLayerButton = null;
+  const touch = event.changedTouches[0];
+  const drag = startLayerDrag(event.target.closest('.layer'), touch.clientY);
+  if (!drag) return;
+  drag.touch = touch.identifier;
+  drag.startX = touch.clientX;
+  drag.hold = setTimeout(liftLayer, 220);
+}, { passive: true });
+
+layerList.addEventListener('touchmove', (event) => {
+  if (layerDrag?.touch === undefined) return;
+  const touch = [...event.changedTouches].find((item) => item.identifier === layerDrag.touch);
+  if (!touch) return;
+  if (layerDrag.rows && event.cancelable) {
+    event.preventDefault();
+    layerDrag.y = touch.clientY;
+  } else if (Math.hypot(touch.clientX - layerDrag.startX, touch.clientY - layerDrag.startY) > 7) {
+    finishLayerDrag();
+  }
+}, { passive: false });
+
+for (const type of ['touchend', 'touchcancel']) {
+  layerList.addEventListener(type, (event) => {
+    if (layerDrag?.touch === undefined) return;
+    const touch = [...event.changedTouches].find((item) => item.identifier === layerDrag.touch);
+    if (!touch) return;
+    if (layerDrag.rows && event.cancelable) event.preventDefault();
+    if (type === 'touchend') layerDrag.y = touch.clientY;
+    finishLayerDrag(type === 'touchend');
+  });
+}
+
+layerList.addEventListener('contextmenu', (event) => {
+  if (layerDrag?.touch !== undefined) event.preventDefault();
+});
+
+layerList.addEventListener('keydown', (event) => {
+  const button = event.target.closest('.layer');
+  if (!button || !layerList.classList.contains('is-sortable') || layerDrag || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  const row = button.parentElement;
+  const index = [...layerList.children].indexOf(row);
+  reorderLayer(row, index + (event.key === 'ArrowUp' ? -1 : 1));
+  button.focus();
+});
 
 function removeSource(source) {
   const index = state.layers.indexOf(source);
@@ -690,6 +858,10 @@ nodes.selection.addEventListener('keydown', (event) => {
   renderPlacement();
 });
 document.addEventListener('keydown', (event) => {
+  if (layerDrag) {
+    if (event.key === 'Escape') finishLayerDrag();
+    return;
+  }
   if (event.key !== 'Delete' || event.defaultPrevented || event.isComposing || event.repeat
     || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || busy || !state.selected || !state.source
     || event.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
@@ -786,8 +958,6 @@ document.addEventListener('keydown', (event) => {
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
 $('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
-$('layer-up').addEventListener('click', () => moveSource(1));
-$('layer-down').addEventListener('click', () => moveSource(-1));
 $('zoom-fit').addEventListener('click', () => { state.zoom = 1; renderStage(); });
 for (const [id, multiplier] of [['zoom-in', 1.25], ['zoom-out', 0.8]]) {
   $(id).addEventListener('click', () => { state.zoom = clamp(state.zoom * multiplier, 0.5, 3); renderStage(); });

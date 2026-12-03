@@ -220,15 +220,26 @@ fieldset:disabled { opacity: .55; }
 .layers-section .section-title { margin-bottom: .75rem; }
 .layer { width: 100%; justify-content: flex-start; min-width: 0; text-align: left; }
 .layer span:not([data-icon]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.layer.base { display: flex; align-items: center; gap: .5rem; color: var(--muted); min-height: 2.4rem; padding: .4rem .72rem; font-size: .875rem; }
-.layer.base span:last-child { margin-left: auto; }
-.layer-list { list-style: none; margin: 0; padding: .2rem; display: grid; gap: .35rem; max-height: 11rem; overflow: auto; }
-.layer-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
+.layer-list { position: relative; list-style: none; margin: 0; padding: .2rem; display: grid; gap: .35rem; max-height: 11rem; overflow: auto; }
+.layer-list li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem; }
+.layer-list.is-sortable .layer { cursor: grab; user-select: none; -webkit-touch-callout: none; }
+.layer-list.is-reordering { overflow-anchor: none; }
+.layer-list.is-reordering li:not(.is-dragging) { transition: transform 150ms cubic-bezier(.2, .7, .3, 1); }
+.layer-list .is-dragging {
+  z-index: 1;
+  border-radius: .4rem;
+  box-shadow: 0 2px 6px #20393630;
+}
+.layer-list.is-sortable .is-dragging .layer {
+  cursor: grabbing;
+  background: var(--accent-soft);
+  border-color: #93c7ba;
+}
+@media (prefers-reduced-motion: reduce) {
+  .layer-list.is-reordering li:not(.is-dragging) { transition: none; }
+}
 .layer-page { margin-left: auto; flex: none; font-size: .75rem; color: var(--muted); }
 .layer-remove:hover:enabled { color: #8d3025; border-color: #d5aea7; background: #fbefed; }
-.layer-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin: .55rem 0 .35rem; }
-.layer-actions button { min-width: 2.5rem; padding-inline: .62rem; }
-.layer-actions .base { flex: 1; width: auto; }
 
 .notice { position: fixed; right: 1rem; bottom: 1rem; z-index: 3; max-width: min(28rem, calc(100% - 2rem)); padding: .8rem 1rem; border-radius: .4rem; background: #203936; color: white; box-shadow: 0 5px 18px #15262333; }
 .notice.error { background: #8d3025; }
