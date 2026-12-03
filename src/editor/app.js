@@ -1,4 +1,4 @@
-import { clamp, defaultPaper, edges, intersects, paperLayout, resizeBox } from './layout.js';
+import { clamp, defaultPaper, edges, intersects, paperLayout, paperPresets, resizeBox } from './layout.js';
 import { message } from '../i18n/messages.js';
 
 const t = (key, values) => message(document.documentElement.lang, key, values);
@@ -6,6 +6,8 @@ const t = (key, values) => message(document.documentElement.lang, key, values);
 const $ = (id) => document.getElementById(id);
 const fileButtons = ['open', 'top-open', 'board-empty'].map($);
 const printLabels = document.querySelectorAll('[data-print-label]');
+const paperButton = $('paper-size');
+const paperDialog = $('paper-dialog');
 const layerList = $('layers');
 const nodes = {
   board: $('board'), stage: $('stage'), desk: $('desk'), guides: $('guides'),
@@ -24,6 +26,8 @@ const icons = {
   center: 'M12 3v4m0 10v4M3 12h4m10 0h4M8 8h8v8H8z',
   image: 'M3 4h18v16H3zm0 12 5-5 4 4 3-2 6 5M16 9h.01',
   close: 'm6 6 12 12M18 6 6 18',
+  chevron: 'm6 9 6 6 6-6',
+  check: 'm5 12 4 4L19 6',
   trash: 'M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7',
 };
 function makeIcon(name) {
@@ -52,6 +56,7 @@ const state = {
 };
 const point = 72 / 25.4;
 const dimensions = () => paperLayout(state);
+const numberFormat = new Intl.NumberFormat(document.documentElement.lang);
 const millimetres = (value) => +value.toFixed(2);
 const positionKeys = ['x', 'y', 'w', 'h'];
 const sizeLabels = [
@@ -100,9 +105,11 @@ function renderStage() {
 }
 
 function renderGrid() {
+  for (const edge of edges) state.margins[edge] = Math.min(state.margins[edge], getMarginLimit(edge));
   const { width, height, tiles, rowHeights, columnWidths } = dimensions();
   const paper = state.paper.name;
-  $('paper-size').textContent = paper;
+  $('current-paper').textContent = paper;
+  paperButton.setAttribute('aria-label', t('paperSizeButton', { paper }));
   const printLabel = t('print', { paper });
   for (const label of printLabels) label.textContent = printLabel;
   $('measure-width').textContent = millimetres(width) + ' mm';
@@ -627,7 +634,7 @@ function snapshot() {
   const layers = state.layers.map(({ image, box, name }) => ({
     image, box: { ...box }, name,
   }));
-  return { ...dimensions(), layers };
+  return { ...dimensions(), paper: state.paper.name, layers };
 }
 
 let writer;
@@ -643,7 +650,7 @@ function getWriter() {
 }
 
 async function savePdf() {
-  const { tiles, layers, w, h } = snapshot();
+  const { tiles, layers, paper, w, h } = snapshot();
   if (busy || !layers.length) return;
   setBusy(true);
   notice(t('workingPdf'), false, true);
@@ -676,10 +683,10 @@ async function savePdf() {
     const url = URL.createObjectURL(new Blob([await pdf.save()], { type: 'application/pdf' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : t('siteName')) + ' - A4.pdf';
+    link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : t('siteName')) + ` - ${paper}.pdf`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    notice(t('savedPdf', { count: tiles.length }));
+    notice(t('savedPdf', { paper, count: tiles.length }));
   } catch {
     notice(t('failedSave'), true);
   } finally {
@@ -990,18 +997,68 @@ languagePicker.addEventListener('keydown', (event) => {
   languageToggle.focus();
 });
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
+const paperChoices = paperPresets.map((preset) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  const name = document.createElement('span');
+  name.textContent = preset.label ?? preset.name;
+  const size = document.createElement('span');
+  size.className = 'paper-dimensions';
+  size.textContent = `${numberFormat.format(preset.width)} × ${numberFormat.format(preset.height)} mm`;
+  button.append(name, size, makeIcon('check'));
+  button.addEventListener('click', () => {
+    paperWasChosen = true;
+    state.paper = preset;
+    renderGrid();
+    paperDialog.close();
+  });
+  return button;
+});
+let paperWasChosen = false;
+$('paper-presets').append(...paperChoices);
+paperButton.addEventListener('click', () => {
+  const selected = paperPresets.indexOf(state.paper);
+  paperChoices.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
+  paperDialog.showModal();
+  paperChoices[selected].focus();
+});
+$('close-paper').addEventListener('click', () => paperDialog.close());
+paperDialog.addEventListener('close', () => paperButton.focus({ preventScroll: true }));
+
+async function applyInitialPaper() {
+  try {
+    const response = await fetch('/api/paper-default', { signal: AbortSignal.timeout(1500) });
+    if (!response.ok) return;
+    const { paper } = await response.json();
+    const preset = paperPresets.find(({ name }) => name === paper);
+    if (preset && preset !== state.paper && !paperWasChosen && !paperDialog.open && !state.layers.length && !busy) {
+      state.paper = preset;
+      renderGrid();
+    }
+  } catch {
+    // Static hosting and unavailable geolocation both start with A4.
+  }
+}
+
 const marginInputs = document.querySelectorAll('[data-margin]');
 const marginSteps = [...document.querySelectorAll('[data-margin-step]')];
-const marginLimit = 90;
+
+function getMarginLimit(edge) {
+  const horizontal = edge === 'left' || edge === 'right';
+  const useWidth = horizontal === (state.orientation === 'portrait');
+  const length = useWidth ? state.paper.width : state.paper.height;
+  return Math.min(90, Math.floor((length - 1) * 5) / 10);
+}
 
 function renderMarginSettings(activeInput) {
   const margin = state.margins;
   for (const input of marginInputs) {
+    input.max = getMarginLimit(input.dataset.margin);
     if (input !== activeInput) input.value = margin[input.dataset.margin];
   }
   for (const button of marginSteps) {
-    const limit = Number(button.dataset.marginStep) < 0 ? 0 : marginLimit;
-    button.disabled = edges.every((edge) => margin[edge] === limit);
+    const decrease = Number(button.dataset.marginStep) < 0;
+    button.disabled = edges.every((edge) => margin[edge] === (decrease ? 0 : getMarginLimit(edge)));
   }
 }
 
@@ -1017,7 +1074,7 @@ for (const button of marginSteps) {
     const delta = Number(button.dataset.marginStep);
     for (const edge of edges) {
       const value = Number((state.margins[edge] + delta).toPrecision(15));
-      state.margins[edge] = clamp(value, 0, marginLimit);
+      state.margins[edge] = clamp(value, 0, getMarginLimit(edge));
     }
     refreshMargins();
   });
@@ -1025,8 +1082,8 @@ for (const button of marginSteps) {
 for (const input of marginInputs) {
   input.addEventListener('input', () => {
     if (!Number.isFinite(input.valueAsNumber)) return;
-    const value = clamp(input.valueAsNumber, 0, marginLimit);
     const edge = input.dataset.margin;
+    const value = clamp(input.valueAsNumber, 0, getMarginLimit(edge));
     if (state.margins[edge] === value) return;
     state.margins[edge] = value;
     refreshMargins(input);
@@ -1044,4 +1101,5 @@ nodes.dialog.addEventListener('close', () => {
 
 refreshLayers();
 renderGrid();
+void applyInitialPaper();
 new ResizeObserver(renderStage).observe(nodes.desk, { box: 'border-box' });

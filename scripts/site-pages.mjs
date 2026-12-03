@@ -35,6 +35,7 @@ export async function renderPage({ name, locale, detectLocale }) {
     licensesPath: `${homePath}licenses.html`,
     pageFont: font ? `/vendor/${font.id}/index.css` : '/vendor/pretendard/pretendardvariable-dynamic-subset.css',
     paperSize: defaultPaper.name,
+    paperSizeLabel: message(locale, 'paperSizeButton', { paper: defaultPaper.name }),
     print: message(locale, 'print', { paper: defaultPaper.name }),
   };
   const fragments = {

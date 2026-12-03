@@ -1,6 +1,15 @@
 export const edges = ['top', 'right', 'bottom', 'left'];
 export const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
 export const defaultPaper = { name: 'A4', width: 210, height: 297 };
+export const paperPresets = [
+  defaultPaper,
+  { name: 'A3', width: 297, height: 420 },
+  { name: 'A5', width: 148, height: 210 },
+  { name: 'B4', label: 'B4 (ISO)', width: 250, height: 353 },
+  { name: 'B5', label: 'B5 (ISO)', width: 176, height: 250 },
+  { name: 'Letter', width: 215.9, height: 279.4 },
+  { name: 'Legal', width: 215.9, height: 355.6 },
+];
 
 const resizeDirections = {
   n: [0, -1], ne: [1, -1], e: [1, 0], se: [1, 1],

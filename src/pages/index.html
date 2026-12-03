@@ -87,7 +87,12 @@
     </section>
     <aside class="settings" aria-label="{{settings}}">
       <section class="settings-section paper-section">
-        <div class="section-title"><h2>{{paper}}</h2><span id="paper-size" class="paper-size">{{paperSize}}</span></div>
+        <div class="section-title">
+          <h2>{{paper}}</h2>
+          <button id="paper-size" class="paper-size" type="button" aria-label="{{paperSizeLabel}}" aria-haspopup="dialog" aria-controls="paper-dialog">
+            <span id="current-paper">{{paperSize}}</span><span data-icon="chevron" aria-hidden="true"></span>
+          </button>
+        </div>
         <span class="field-label" id="orientation-label">{{orientation}}</span>
         <div class="segmented" role="group" aria-labelledby="orientation-label">
           <button data-orientation="portrait" data-icon="portrait">{{portrait}}</button>
@@ -129,6 +134,13 @@
     </aside>
   </main>
   <div id="notice" class="notice" role="status" hidden></div>
+  <dialog id="paper-dialog" aria-labelledby="paper-title">
+    <div class="dialog-head">
+      <h2 id="paper-title">{{paperPicker}}</h2>
+      <button id="close-paper" class="icon-button" type="button" data-icon="close" aria-label="{{closePaper}}"></button>
+    </div>
+    <div id="paper-presets" class="paper-presets"></div>
+  </dialog>
   <dialog id="pdf-dialog" class="pdf-dialog" aria-labelledby="pdf-title" aria-describedby="pdf-help">
     <div class="dialog-head"><div><h2 id="pdf-title">{{pdfPicker}}</h2><p id="pdf-filename"></p></div></div>
     <div class="pdf-choices">

@@ -177,8 +177,9 @@ button:disabled { opacity: .48; cursor: default; }
 .license-document a { color: var(--accent); text-underline-offset: .2em; }
 h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
 .section-title { justify-content: space-between; margin-bottom: 1rem; }
-.paper-size, .unit-tag { font-size: .75rem; color: var(--muted); }
-.paper-size { padding: .16rem .42rem; border: 1px solid var(--line); border-radius: .3rem; font-weight: 700; }
+.unit-tag { font-size: .75rem; color: var(--muted); }
+.paper-size { min-width: 5.25rem; padding-inline: .7rem; justify-content: space-between; }
+.paper-size > [data-icon] { display: flex; color: var(--muted); }
 .field-label, .field-pair label { display: block; margin-bottom: .4rem; font-size: .875rem; color: var(--muted); }
 .paper-section .section-title { margin-bottom: .6875rem; }
 .paper-section .field-pair { margin-bottom: 0; }
@@ -197,14 +198,13 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
 .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-bottom: .55rem; }
 .field-pair label .number-field { margin-top: .35rem; }
 .number-field { min-width: 0; display: flex; align-items: center; gap: .35rem; min-height: 2.35rem; border: 1px solid var(--line); border-radius: .36rem; background: var(--panel); padding: 0 .55rem; }
-.number-field:focus-within { border-color: var(--accent); }
+.number-field:has(input:focus) { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
 .number-field span { font-size: .75rem; color: var(--muted); }
 .number-field input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .42rem .1rem; font-variant-numeric: tabular-nums; appearance: textfield; }
+.number-field input:focus-visible { outline: none; }
 .number-field input::-webkit-inner-spin-button, .number-field input::-webkit-outer-spin-button { appearance: none; }
 .stepper { padding: 0; gap: 0; }
 .stepper input { align-self: stretch; text-align: center; font-weight: 700; }
-.stepper:has(input:focus) { outline: 2px solid var(--accent); outline-offset: -1px; }
-.stepper input:focus-visible { outline: none; }
 .stepper button { width: 2.25rem; flex: none; padding: 0; min-height: 2.25rem; background: transparent; color: var(--muted); border: 0; }
 :is(.segmented, .stepper) button:focus-visible { outline-offset: -2px; }
 .check { display: flex; align-items: center; gap: .45rem; margin-top: .8rem; font-size: .875rem; min-height: 1.5rem; }
@@ -241,6 +241,21 @@ fieldset:disabled { opacity: .55; }
 .notice.error { background: #8d3025; }
 dialog { padding: 0; width: min(49rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); border: 0; border-radius: .65rem; color: var(--ink); box-shadow: 0 16px 46px #00000040; }
 dialog[open] { display: grid; grid-template-rows: auto minmax(4rem, 1fr) auto; }
+#paper-dialog { width: min(25rem, calc(100% - 2rem)); }
+#paper-dialog[open] { grid-template-rows: auto minmax(0, 1fr); }
+.paper-presets { display: grid; gap: .35rem; overflow: auto; padding: .2rem 1.25rem 1rem; }
+.paper-presets button {
+  width: 100%;
+  min-height: 2.65rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1rem;
+  justify-items: start;
+  padding: .45rem .7rem;
+}
+.paper-presets button:focus-visible { outline-offset: -2px; }
+.paper-presets button[aria-pressed="true"] { border-color: #93c7ba; background: var(--accent-soft); color: var(--accent); }
+.paper-presets button[aria-pressed="false"] .icon { visibility: hidden; }
+.paper-dimensions { color: var(--muted); font-size: .8125rem; font-weight: 450; font-variant-numeric: tabular-nums; }
 #preview-dialog[open] { grid-template-rows: auto auto minmax(4rem, 1fr) auto; }
 .pdf-dialog { width: min(33rem, calc(100% - 2rem)); }
 .pdf-dialog[open] { grid-template-rows: auto minmax(0, 1fr) auto; }
