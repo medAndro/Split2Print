@@ -1,3 +1,6 @@
+import { locales } from '../src/i18n/locales.js';
+import { localeFonts } from './site-fonts.mjs';
+
 const pdfjsResources = ['build/pdf.mjs', 'build/pdf.worker.mjs', 'cmaps', 'iccs', 'standard_fonts', 'wasm', 'LICENSE'];
 const pretendardRoot = 'node_modules/pretendard/dist/';
 
@@ -6,13 +9,18 @@ export const siteAssets = new Map([
   ['app.js', 'src/editor/app.js'],
   ['layout.js', 'src/editor/layout.js'],
   ['i18n/messages.js', 'src/i18n/messages.js'],
+  ['i18n/extra-messages.js', 'src/i18n/extra-messages.js'],
+  ['i18n/locales.js', 'src/i18n/locales.js'],
+  ['i18n/detect.js', 'src/i18n/detect.js'],
   ['style.css', 'src/styles/style.css'],
   ['logo.svg', 'src/assets/logo.svg'],
-  ['share/home-ko.png', 'src/assets/share/home-ko.png'],
-  ['share/home-en.png', 'src/assets/share/home-en.png'],
+  ['language.svg', 'src/assets/language.svg'],
+  ...locales.map((locale) => [`share/home-${locale}.png`, `src/assets/share/home-${locale}.png`]),
   ['vendor/pretendard/pretendardvariable-dynamic-subset.css', pretendardRoot + 'web/variable/pretendardvariable-dynamic-subset.css'],
   ['vendor/pretendard/woff2-dynamic-subset', pretendardRoot + 'web/variable/woff2-dynamic-subset'],
   ['vendor/pretendard/LICENSE.txt', pretendardRoot + 'LICENSE.txt'],
+  ...Object.values(localeFonts).flatMap(({ id }) =>
+    ['index.css', 'files', 'LICENSE'].map((file) => [`vendor/${id}/${file}`, `node_modules/@fontsource-variable/${id}/${file}`])),
   ...pdfjsResources.map((file) => ['vendor/pdfjs-dist/' + file, 'node_modules/pdfjs-dist/' + file]),
   ['vendor/pdfjs-dist/standard_fonts/liberation-fonts-1.07.4.tar.gz', 'third-party/liberation-fonts-1.07.4.tar.gz'],
   ['vendor/pdf-lib/pdf-lib.min.js', 'node_modules/pdf-lib/dist/pdf-lib.min.js'],

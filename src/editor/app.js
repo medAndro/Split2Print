@@ -503,7 +503,7 @@ async function savePdf() {
     const url = URL.createObjectURL(new Blob([await pdf.save()], { type: 'application/pdf' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : 'Split2Print') + ' - A4.pdf';
+    link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : t('siteName')) + ' - A4.pdf';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     notice(t('savedPdf', { count: tiles.length }));
@@ -814,8 +814,23 @@ nodes.desk.addEventListener('drop', (event) => {
   void loadFiles([...event.dataTransfer.files]);
 });
 $('preview').addEventListener('click', () => void showPreview());
-$('language-link').addEventListener('click', (event) => {
-  event.currentTarget.target = state.layers.length ? '_blank' : '_self';
+const languagePicker = $('language-picker');
+const languageToggle = languagePicker.querySelector('summary');
+for (const link of languagePicker.querySelectorAll('a')) {
+  link.addEventListener('click', (event) => {
+    if (link.hasAttribute('aria-current')) event.preventDefault();
+    else link.target = state.layers.length ? '_blank' : '_self';
+    languagePicker.open = false;
+    languageToggle.focus({ preventScroll: true });
+  });
+}
+document.addEventListener('click', (event) => {
+  if (languagePicker.open && !languagePicker.contains(event.target)) languagePicker.open = false;
+});
+languagePicker.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !languagePicker.open) return;
+  languagePicker.open = false;
+  languageToggle.focus();
 });
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
 const marginInputs = document.querySelectorAll('[data-margin]');

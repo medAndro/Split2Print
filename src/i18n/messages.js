@@ -1,8 +1,10 @@
-export const locales = ['ko', 'en'];
+import { extraCopy, extraLocales } from './extra-messages.js';
 
 const copy = {
   // Keep editor and share-card copy together so both use the same locale.
-  title: ['이미지·PDF A4 분할 인쇄 | Split2Print', 'Print Images & PDFs Across A4 Sheets | Split2Print'],
+  siteName: ['분할 인쇄', 'Split2Print'],
+  language: ['언어 변경', 'Change language'],
+  title: ['이미지·PDF를 A4 여러 장으로 인쇄 | 분할 인쇄', 'Print Images & PDFs Across A4 Sheets | Split2Print'],
   description: [
     '큰 이미지나 PDF를 A4 여러 장으로 나눠 인쇄하거나 PDF로 저장하세요. 파일은 브라우저에서 처리합니다.',
     'Split a large image or PDF across A4 sheets, then print or save as a PDF. Files are processed in your browser.',
@@ -12,7 +14,6 @@ const copy = {
   cardTitle3: ['나눠 인쇄', 'multiple A4 sheets'],
   cardCaption: ['브라우저에서 편집하고 PDF로 저장', 'Edit in your browser. Save as PDF.'],
   cardAlt: ['한 장의 그림을 A4 네 장으로 나눈 모습', 'One large picture split across four A4 sheets'],
-  tagline: ['A4 분할 인쇄', 'A4 poster printing'],
   add: ['파일 추가', 'Add files'],
   preview: ['출력 미리보기', 'Preview'],
   save: ['PDF 저장', 'Save PDF'],
@@ -64,8 +65,8 @@ const copy = {
   locked: ['고정', 'Locked'],
   showGrid: ['격자와 페이지 번호 표시', 'Show grid and page numbers'],
   licenses: ['오픈소스 라이선스', 'Open-source licenses'],
-  editor: ['Split2Print 편집기', 'Split2Print editor'],
-  licenseIntro: ['Split2Print 웹앱에 포함된 라이브러리와 자료의 라이선스, 저작권 고지입니다.', 'License and copyright notices for libraries and assets included with Split2Print.'],
+  editor: ['분할 인쇄 편집기', 'Split2Print editor'],
+  licenseIntro: ['분할 인쇄 웹앱에 포함된 라이브러리와 자료의 라이선스, 저작권 고지입니다.', 'License and copyright notices for libraries and assets included with Split2Print.'],
   profile: ['ICC 프로파일', 'ICC profiles'],
   foxit: ['Foxit 글꼴', 'Foxit fonts'],
   pakoLicenses: ['MIT 및 Zlib', 'MIT and Zlib'],
@@ -116,5 +117,10 @@ const copy = {
 export function message(locale, key, values = {}) {
   const translations = copy[key];
   if (!translations) throw new Error(`Unknown translation key: ${key}`);
-  return translations[locale === 'en' ? 1 : 0].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
+  const extraIndex = extraLocales.indexOf(locale.toLowerCase());
+  const translation = extraIndex === -1
+    ? translations[locale === 'ko' ? 0 : 1]
+    : extraCopy[key]?.[extraIndex];
+  if (!translation) throw new Error(`Missing ${locale} translation: ${key}`);
+  return translation.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
 }
