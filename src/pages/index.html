@@ -1,43 +1,59 @@
 <!doctype html>
-<html lang="ko">
+<html lang="{{locale}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Split2Print — A4 분할 인쇄</title>
-  <meta name="description" content="큰 이미지와 PDF를 A4 여러 장에 나눠 인쇄하세요. 브라우저에서 크기와 여백을 맞추고 A4 PDF로 저장할 수 있습니다.">
-  <link rel="icon" type="image/svg+xml" href="./logo.svg">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{canonical}}">
+  <link rel="alternate" hreflang="ko" href="https://split2print.com/ko/">
+  <link rel="alternate" hreflang="en" href="https://split2print.com/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Split2Print">
+  <meta property="og:locale" content="{{ogLocale}}">
+  <meta property="og:locale:alternate" content="{{ogAlternate}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:image" content="{{shareImage}}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{cardAlt}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="identity"><img class="brand-mark" src="./logo.svg" alt="" width="26" height="26"><h1>Split2Print</h1><span class="identity-note">A4 분할 인쇄</span></div>
+    <div class="identity"><img class="brand-mark" src="/logo.svg" alt="" width="26" height="26"><h1>Split2Print</h1><span class="identity-note">{{tagline}}</span><a id="language-link" class="language-link" href="{{otherHome}}" lang="{{otherLocale}}" hreflang="{{otherLocale}}" rel="noopener">{{otherLanguageName}}</a></div>
     <div class="actions">
-      <button id="top-open" data-icon="plus">파일 추가</button>
-      <button id="preview" data-icon="eye">출력 미리보기</button>
-      <button id="save" data-icon="download">PDF 저장</button>
-      <button id="print" class="primary" data-icon="print">인쇄</button>
+      <button id="top-open" data-icon="plus">{{add}}</button>
+      <button id="preview" data-icon="eye">{{preview}}</button>
+      <button id="save" data-icon="download">{{save}}</button>
+      <button id="print" class="primary" data-icon="print">{{print}}</button>
     </div>
   </header>
   <main class="editor">
-    <section class="workspace" aria-label="편집 작업판">
+    <section class="workspace" aria-label="{{workspace}}">
       <div class="desk" id="desk">
         <div class="stage" id="stage">
           <div class="measure horizontal" id="measure-width"></div>
           <div class="measure vertical" id="measure-height"></div>
           <div id="board" class="board">
-            <button id="board-empty" class="board-empty" type="button" aria-label="작업판에 파일 추가">파일 추가</button>
+            <button id="board-empty" class="board-empty" type="button" aria-label="{{addToBoard}}">{{add}}</button>
             <div id="artwork" class="artwork"></div>
             <div id="guides" class="guides" aria-hidden="true"></div>
             <div class="selection-viewport">
-              <div id="selection" class="selection" tabindex="0" aria-label="레이어 선택. 방향키로 이동, Delete 키로 삭제" aria-keyshortcuts="Delete" hidden>
+              <div id="selection" class="selection" tabindex="0" aria-label="{{selection}}" aria-keyshortcuts="Delete" hidden>
                 <div class="measure horizontal selection-measure">
-                  <button id="selection-width" class="selection-size-button" type="button" title="너비 직접 입력"></button>
-                  <label class="selection-size-edit" hidden><input id="selection-width-input" type="number" inputmode="decimal" step="any" aria-label="레이어 너비(mm)"> mm</label>
+                  <button id="selection-width" class="selection-size-button" type="button" title="{{editWidth}}"></button>
+                  <label class="selection-size-edit" hidden><input id="selection-width-input" type="number" inputmode="decimal" step="any" aria-label="{{widthInput}}"> mm</label>
                 </div>
                 <div class="measure vertical selection-measure">
-                  <button id="selection-height" class="selection-size-button" type="button" title="높이 직접 입력"></button>
-                  <label class="selection-size-edit" hidden><input id="selection-height-input" type="number" inputmode="decimal" step="any" aria-label="레이어 높이(mm)"> mm</label>
+                  <button id="selection-height" class="selection-size-button" type="button" title="{{editHeight}}"></button>
+                  <label class="selection-size-edit" hidden><input id="selection-height-input" type="number" inputmode="decimal" step="any" aria-label="{{heightInput}}"> mm</label>
                 </div>
                 <span class="handle nw" data-handle="nw"></span><span class="handle ne" data-handle="ne"></span>
                 <span class="handle sw" data-handle="sw"></span><span class="handle se" data-handle="se"></span>
@@ -47,107 +63,107 @@
             </div>
           </div>
         </div>
-        <div class="drop-hint">여기에 이미지 또는 PDF 놓기</div>
+        <div class="drop-hint">{{drop}}</div>
       </div>
       <div class="workspace-footer">
-        <div class="zoom-controls" role="group" aria-label="화면 배율">
-          <button id="zoom-out" class="icon-button" data-icon="minus" aria-label="축소"></button>
+        <div class="zoom-controls" role="group" aria-label="{{zoom}}">
+          <button id="zoom-out" class="icon-button" data-icon="minus" aria-label="{{zoomOut}}"></button>
           <output id="zoom-value"></output>
-          <button id="zoom-in" class="icon-button" data-icon="plus" aria-label="확대"></button>
-          <button id="zoom-fit" data-icon="fit">맞춤</button>
+          <button id="zoom-in" class="icon-button" data-icon="plus" aria-label="{{zoomIn}}"></button>
+          <button id="zoom-fit" data-icon="fit">{{fit}}</button>
         </div>
-        <button id="margin-settings" data-icon="portrait">인쇄 여백 설정</button>
+        <button id="margin-settings" data-icon="portrait">{{margins}}</button>
       </div>
     </section>
-    <aside class="settings" aria-label="작업 설정">
+    <aside class="settings" aria-label="{{settings}}">
       <section class="settings-section paper-section">
-        <div class="section-title"><h2>용지 설정</h2><span class="paper-size">A4</span></div>
-        <label class="field-label" id="orientation-label">용지 방향</label>
+        <div class="section-title"><h2>{{paper}}</h2><span class="paper-size">A4</span></div>
+        <label class="field-label" id="orientation-label">{{orientation}}</label>
         <div class="segmented" role="group" aria-labelledby="orientation-label">
-          <button data-orientation="portrait" data-icon="portrait">세로</button>
-          <button data-orientation="landscape" data-icon="landscape">가로</button>
+          <button data-orientation="portrait" data-icon="portrait">{{portrait}}</button>
+          <button data-orientation="landscape" data-icon="landscape">{{landscape}}</button>
         </div>
         <div class="field-pair">
-          <div><label for="rows">행 <small>(위아래)</small></label><div class="number-field stepper"><button data-step="rows:-1" data-icon="minus" aria-label="행 줄이기"></button><input id="rows" type="number" min="1" max="10" value="2"><button data-step="rows:1" data-icon="plus" aria-label="행 늘리기"></button></div></div>
-          <div><label for="cols">열 <small>(좌우)</small></label><div class="number-field stepper"><button data-step="cols:-1" data-icon="minus" aria-label="열 줄이기"></button><input id="cols" type="number" min="1" max="10" value="2"><button data-step="cols:1" data-icon="plus" aria-label="열 늘리기"></button></div></div>
+          <div><label for="rows">{{rows}} <small>{{rowsHint}}</small></label><div class="number-field stepper"><button data-step="rows:-1" data-icon="minus" aria-label="{{fewerRows}}"></button><input id="rows" type="number" min="1" max="10" value="2"><button data-step="rows:1" data-icon="plus" aria-label="{{moreRows}}"></button></div></div>
+          <div><label for="cols">{{cols}} <small>{{colsHint}}</small></label><div class="number-field stepper"><button data-step="cols:-1" data-icon="minus" aria-label="{{fewerCols}}"></button><input id="cols" type="number" min="1" max="10" value="2"><button data-step="cols:1" data-icon="plus" aria-label="{{moreCols}}"></button></div></div>
         </div>
       </section>
       <section class="settings-section">
         <div class="section-title placement-title">
-          <h2>파일 위치와 크기</h2>
-          <button id="placement-help-toggle" class="icon-button" type="button" aria-label="크기 조절 도움말" aria-controls="placement-help" aria-expanded="false">?</button>
-          <p id="placement-help" class="placement-tooltip" role="tooltip" hidden>모서리는 비율을 유지하고, 변 가운데는 한 방향의 크기만 바꿔요.</p>
+          <h2>{{positionAndSize}}</h2>
+          <button id="placement-help-toggle" class="icon-button" type="button" aria-label="{{resizeHelp}}" aria-controls="placement-help" aria-expanded="false">?</button>
+          <p id="placement-help" class="placement-tooltip" role="tooltip" hidden>{{resizeHint}}</p>
         </div>
-        <fieldset id="placement" aria-label="문서 배치">
+        <fieldset id="placement" aria-label="{{placement}}">
           <div class="field-pair">
-            <div><label for="w">너비</label><div class="number-field"><input id="w" type="number" min="5" max="5000" step="0.1"><span>mm</span></div></div>
-            <div><label for="h">높이</label><div class="number-field"><input id="h" type="number" min="5" max="5000" step="0.1"><span>mm</span></div></div>
+            <div><label for="w">{{width}}</label><div class="number-field"><input id="w" type="number" min="5" max="5000" step="0.1"><span>mm</span></div></div>
+            <div><label for="h">{{height}}</label><div class="number-field"><input id="h" type="number" min="5" max="5000" step="0.1"><span>mm</span></div></div>
           </div>
           <div class="arrange">
-            <button id="center" data-icon="center">가운데 놓기</button>
-            <button id="fit" data-icon="fit">용지에 맞추기</button>
-            <button id="fill" data-icon="fill" title="비율을 바꿔 인쇄 영역 전체에 맞추기">꽉 채우기</button>
+            <button id="center" data-icon="center">{{center}}</button>
+            <button id="fit" data-icon="fit">{{fitPaper}}</button>
+            <button id="fill" data-icon="fill" title="{{fillHint}}">{{fill}}</button>
           </div>
           <details>
-          <summary>정확한 위치 <span class="unit-tag">mm</span></summary>
+          <summary>{{coordinates}} <span class="unit-tag">mm</span></summary>
           <div class="field-pair">
-            <div><label for="x">가로 위치</label><div class="number-field"><input id="x" type="number" step="0.1"></div></div>
-            <div><label for="y">세로 위치</label><div class="number-field"><input id="y" type="number" step="0.1"></div></div>
+            <div><label for="x">{{horizontalPosition}}</label><div class="number-field"><input id="x" type="number" step="0.1"></div></div>
+            <div><label for="y">{{verticalPosition}}</label><div class="number-field"><input id="y" type="number" step="0.1"></div></div>
           </div>
           </details>
         </fieldset>
       </section>
       <section class="settings-section layers-section">
-        <div class="section-title"><h2>레이어</h2><button id="open" data-icon="plus">파일 추가</button></div>
+        <div class="section-title"><h2>{{layers}}</h2><button id="open" data-icon="plus">{{add}}</button></div>
         <input type="file" id="file" accept=".png,.apng,.jpg,.jpeg,.jfif,.webp,.bmp,.dib,.gif,.avif,.pdf" multiple hidden>
-        <ul id="layers" class="layer-list" aria-label="파일 레이어"></ul>
+        <ul id="layers" class="layer-list" aria-label="{{layerList}}"></ul>
         <div class="layer-actions">
-          <button id="layer-up" data-icon="up" title="선택한 레이어 앞으로" aria-label="선택한 레이어 앞으로"></button>
-          <button id="layer-down" data-icon="down" title="선택한 레이어 뒤로" aria-label="선택한 레이어 뒤로"></button>
-          <div class="layer base"><span data-icon="grid"></span><span>A4 격자</span><span data-icon="lock" aria-label="고정"></span></div>
+          <button id="layer-up" data-icon="up" title="{{layerUp}}" aria-label="{{layerUp}}"></button>
+          <button id="layer-down" data-icon="down" title="{{layerDown}}" aria-label="{{layerDown}}"></button>
+          <div class="layer base"><span data-icon="grid"></span><span>{{paperGrid}}</span><span data-icon="lock" aria-label="{{locked}}"></span></div>
         </div>
-        <label class="check"><input type="checkbox" id="grid" checked> 격자와 페이지 번호 표시</label>
+        <label class="check"><input type="checkbox" id="grid" checked> {{showGrid}}</label>
       </section>
-      <footer class="settings-section"><a class="legal-link" href="./licenses.html">오픈소스 라이선스</a></footer>
+      <footer class="settings-section"><a class="legal-link" href="{{licensesPath}}">{{licenses}}</a></footer>
     </aside>
   </main>
   <div id="notice" class="notice" role="status" hidden></div>
   <dialog id="pdf-dialog" class="pdf-dialog" aria-labelledby="pdf-title" aria-describedby="pdf-help">
-    <div class="dialog-head"><div><h2 id="pdf-title">PDF 페이지 선택</h2><p id="pdf-filename"></p></div></div>
+    <div class="dialog-head"><div><h2 id="pdf-title">{{pdfPicker}}</h2><p id="pdf-filename"></p></div></div>
     <div class="pdf-choices">
       <p class="pdf-help" id="pdf-help"></p>
-      <fieldset aria-label="가져올 PDF 페이지"><div id="pdf-pages" class="pdf-pages"></div></fieldset>
+      <fieldset aria-label="{{pdfPages}}"><div id="pdf-pages" class="pdf-pages"></div></fieldset>
       <div class="pdf-navigation">
-        <button id="pdf-prev">이전</button>
+        <button id="pdf-prev">{{previous}}</button>
         <output id="pdf-range" aria-live="polite"></output>
-        <button id="pdf-next">다음</button>
+        <button id="pdf-next">{{next}}</button>
       </div>
     </div>
     <div class="dialog-footer pdf-footer">
       <span id="pdf-count" role="status"></span>
-      <button id="pdf-cancel">건너뛰기</button>
-      <button id="pdf-add" class="primary" disabled>선택한 페이지 추가</button>
+      <button id="pdf-cancel">{{skip}}</button>
+      <button id="pdf-add" class="primary" disabled>{{addSelected}}</button>
     </div>
   </dialog>
   <dialog id="preview-dialog" aria-labelledby="preview-title">
-    <div class="dialog-head"><h2 id="preview-title">출력 미리보기</h2><button id="close-preview" class="icon-button" data-icon="close" aria-label="미리보기 닫기"></button></div>
-    <fieldset class="margin-panel" aria-label="인쇄 여백 (mm)">
+    <div class="dialog-head"><h2 id="preview-title">{{preview}}</h2><button id="close-preview" class="icon-button" data-icon="close" aria-label="{{closePreview}}"></button></div>
+    <fieldset class="margin-panel" aria-label="{{marginPanel}}">
       <div class="margin-fields">
-        <div class="margin-adjust" role="group" aria-label="전체 여백">
-          <span aria-hidden="true">전체 <small class="margin-unit">(mm)</small></span>
+        <div class="margin-adjust" role="group" aria-label="{{allMargins}}">
+          <span aria-hidden="true">{{all}} <small class="margin-unit">(mm)</small></span>
           <div class="margin-adjust-buttons">
-            <button type="button" class="icon-button" data-margin-step="-0.1" data-icon="minus" aria-label="전체 여백 0.1mm 줄이기"></button>
-            <button type="button" class="icon-button" data-margin-step="0.1" data-icon="plus" aria-label="전체 여백 0.1mm 늘리기"></button>
+            <button type="button" class="icon-button" data-margin-step="-0.1" data-icon="minus" aria-label="{{lessMargin}}"></button>
+            <button type="button" class="icon-button" data-margin-step="0.1" data-icon="plus" aria-label="{{moreMargin}}"></button>
           </div>
         </div>
-        <label>위 <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="top"></label>
-        <label>아래 <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="bottom"></label>
-        <label>왼쪽 <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="left"></label>
-        <label>오른쪽 <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="right"></label>
+        <label>{{top}} <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="top"></label>
+        <label>{{bottom}} <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="bottom"></label>
+        <label>{{left}} <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="left"></label>
+        <label>{{right}} <input type="number" inputmode="decimal" min="0" max="90" step="0.1" data-margin="right"></label>
       </div>
     </fieldset>
     <div id="preview-pages" class="preview-pages"></div>
-    <div class="dialog-footer"><span id="preview-status" role="status" hidden></span><button id="preview-save" data-icon="download">PDF 저장</button><button id="preview-print" class="primary" data-icon="print">인쇄</button></div>
+    <div class="dialog-footer"><span id="preview-status" role="status" hidden></span><button id="preview-save" data-icon="download">{{save}}</button><button id="preview-print" class="primary" data-icon="print">{{print}}</button></div>
   </dialog>
   <div id="print-pages" aria-hidden="true"></div>
 </body>

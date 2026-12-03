@@ -4,9 +4,10 @@ import { stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteAssets } from './site-assets.mjs';
+import { renderPage, sitePages } from './site-pages.mjs';
 
 const root = resolve(fileURLToPath(new URL('../', import.meta.url)));
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.gz': 'application/gzip' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.gz': 'application/gzip' };
 const port = Number(process.env.PORT || 4173);
 
 function findAsset(path) {
@@ -20,7 +21,14 @@ function findAsset(path) {
 createServer(async (request, response) => {
   try {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).slice(1);
-    const asset = findAsset(path || 'index.html');
+    const page = sitePages.get(path) ?? sitePages.get(path + (path.endsWith('/') || !path ? 'index.html' : '/index.html'));
+    if (page) {
+      const html = await renderPage(page);
+      response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+      response.end(html);
+      return;
+    }
+    const asset = findAsset(path);
     if (!asset) {
       response.writeHead(404).end();
       return;

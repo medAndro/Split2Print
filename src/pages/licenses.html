@@ -1,42 +1,42 @@
 <!doctype html>
-<html lang="ko">
+<html lang="{{locale}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>오픈소스 라이선스 — Split2Print</title>
-  <link rel="icon" type="image/svg+xml" href="./logo.svg">
-  <link rel="stylesheet" href="./style.css">
+  <title>{{licenses}} — Split2Print</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main class="license-document">
-    <p><a href="./">Split2Print 편집기</a></p>
-    <h1>오픈소스 라이선스</h1>
-    <p>Split2Print 웹앱에 포함된 라이브러리와 자료의 라이선스, 저작권 고지입니다.</p>
+    <p><a href="{{homePath}}">{{editor}}</a></p>
+    <h1>{{licenses}}</h1>
+    <p>{{licenseIntro}}</p>
 
     <h2>PDF.js 6.5.438</h2>
     <ul>
-      <li><a href="./vendor/pdfjs-dist/LICENSE">PDF.js · Apache License 2.0</a></li>
-      <li><a href="./vendor/pdfjs-dist/cmaps/LICENSE">Adobe CMap</a></li>
-      <li><a href="./vendor/pdfjs-dist/iccs/LICENSE">ICC 프로파일</a></li>
-      <li><a href="./vendor/pdfjs-dist/standard_fonts/LICENSE_FOXIT">Foxit 글꼴</a></li>
-      <li><a href="./vendor/pdfjs-dist/standard_fonts/LICENSE_LIBERATION">Liberation Sans 1.07.4 · GPL v2와 글꼴 예외</a></li>
-      <li><a href="./vendor/pdfjs-dist/standard_fonts/liberation-fonts-1.07.4.tar.gz" download>Liberation Fonts 1.07.4 대응 소스 다운로드</a></li>
-      <li><a href="./vendor/pdfjs-dist/wasm/LICENSE_JBIG2">JBIG2</a> · <a href="./vendor/pdfjs-dist/wasm/LICENSE_PDFJS_JBIG2">PDF.js JBIG2</a></li>
-      <li><a href="./vendor/pdfjs-dist/wasm/LICENSE_OPENJPEG">OpenJPEG</a> · <a href="./vendor/pdfjs-dist/wasm/LICENSE_PDFJS_OPENJPEG">PDF.js OpenJPEG</a></li>
-      <li><a href="./vendor/pdfjs-dist/wasm/LICENSE_QCMS">qcms</a> · <a href="./vendor/pdfjs-dist/wasm/LICENSE_PDFJS_QCMS">PDF.js qcms</a></li>
-      <li><a href="./vendor/pdfjs-dist/wasm/LICENSE_QUICKJS">QuickJS</a> · <a href="./vendor/pdfjs-dist/wasm/LICENSE_PDFJS_QUICKJS">PDF.js QuickJS</a></li>
+      <li><a href="/vendor/pdfjs-dist/LICENSE">PDF.js · Apache License 2.0</a></li>
+      <li><a href="/vendor/pdfjs-dist/cmaps/LICENSE">Adobe CMap</a></li>
+      <li><a href="/vendor/pdfjs-dist/iccs/LICENSE">{{profile}}</a></li>
+      <li><a href="/vendor/pdfjs-dist/standard_fonts/LICENSE_FOXIT">{{foxit}}</a></li>
+      <li><a href="/vendor/pdfjs-dist/standard_fonts/LICENSE_LIBERATION">Liberation Sans 1.07.4 · {{fontException}}</a></li>
+      <li><a href="/vendor/pdfjs-dist/standard_fonts/liberation-fonts-1.07.4.tar.gz" download>{{fontDownload}}</a></li>
+      <li><a href="/vendor/pdfjs-dist/wasm/LICENSE_JBIG2">JBIG2</a> · <a href="/vendor/pdfjs-dist/wasm/LICENSE_PDFJS_JBIG2">PDF.js JBIG2</a></li>
+      <li><a href="/vendor/pdfjs-dist/wasm/LICENSE_OPENJPEG">OpenJPEG</a> · <a href="/vendor/pdfjs-dist/wasm/LICENSE_PDFJS_OPENJPEG">PDF.js OpenJPEG</a></li>
+      <li><a href="/vendor/pdfjs-dist/wasm/LICENSE_QCMS">qcms</a> · <a href="/vendor/pdfjs-dist/wasm/LICENSE_PDFJS_QCMS">PDF.js qcms</a></li>
+      <li><a href="/vendor/pdfjs-dist/wasm/LICENSE_QUICKJS">QuickJS</a> · <a href="/vendor/pdfjs-dist/wasm/LICENSE_PDFJS_QUICKJS">PDF.js QuickJS</a></li>
     </ul>
-    <p>글꼴 소스는 <a href="https://deb.debian.org/debian/pool/main/f/fonts-liberation/fonts-liberation_1.07.4.orig.tar.gz">Debian 미러의 원본 소스 아카이브</a>와 동일하며, 글꼴 원본 및 빌드 파일을 포함합니다.</p>
+    <p>{{fontSourceBefore}}<a href="https://deb.debian.org/debian/pool/main/f/fonts-liberation/fonts-liberation_1.07.4.orig.tar.gz">{{fontSourceLink}}</a>{{fontSourceAfter}}</p>
     <p>SHA-256 <code>ad98b7498dc2992f7f0868f79b65ce4a720a3acdb63ab3f1f1cb6881117a5406</code></p>
 
     <h2>pdf-lib 1.17.1</h2>
     <ul>
-      <li><a href="./vendor/pdf-lib/LICENSE.md">pdf-lib · MIT</a></li>
-      <li><a href="./vendor/pdf-lib/standard-fonts-LICENSE.md">@pdf-lib/standard-fonts · MIT</a></li>
-      <li><a href="./vendor/pdf-lib/afm-LICENSE.txt">afm · MIT</a></li>
-      <li><a href="./vendor/pdf-lib/upng-LICENSE.txt">@pdf-lib/upng · MIT</a></li>
-      <li><a href="./vendor/pdf-lib/pako-LICENSE.txt">pako · MIT 및 Zlib</a></li>
-      <li><a href="./vendor/pdf-lib/tslib-LICENSE.txt">tslib · 0BSD</a></li>
+      <li><a href="/vendor/pdf-lib/LICENSE.md">pdf-lib · MIT</a></li>
+      <li><a href="/vendor/pdf-lib/standard-fonts-LICENSE.md">@pdf-lib/standard-fonts · MIT</a></li>
+      <li><a href="/vendor/pdf-lib/afm-LICENSE.txt">afm · MIT</a></li>
+      <li><a href="/vendor/pdf-lib/upng-LICENSE.txt">@pdf-lib/upng · MIT</a></li>
+      <li><a href="/vendor/pdf-lib/pako-LICENSE.txt">pako · {{pakoLicenses}}</a></li>
+      <li><a href="/vendor/pdf-lib/tslib-LICENSE.txt">tslib · 0BSD</a></li>
     </ul>
   </main>
 </body>

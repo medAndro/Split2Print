@@ -25,4 +25,6 @@ npm start
 | `third-party/` | 외부 구성요소의 라이선스 고지와 글꼴 소스 |
 | `dist/` | 빌드가 생성하는 배포 파일 |
 
-페이지나 정적 파일을 추가하면 [`scripts/site-assets.mjs`](scripts/site-assets.mjs)에 공개 경로를 등록합니다. 로컬 서버와 배포 빌드가 이 설정을 함께 사용합니다.
+페이지 경로는 [`scripts/site-pages.mjs`](scripts/site-pages.mjs), 정적 파일 경로는 [`scripts/site-assets.mjs`](scripts/site-assets.mjs)에서 관리합니다. 로컬 서버와 배포 빌드가 이 설정을 함께 사용합니다.
+
+공유 카드 문구는 `src/i18n/messages.js`, 벡터 원본은 `src/assets/share/home.svg`에 있습니다. `node scripts/share-card.mjs ko home-ko.svg`처럼 언어별 SVG를 만든 뒤 1200 × 630 PNG로 내보내 `src/assets/share/`에 넣습니다. 영어는 `en`을 사용합니다.

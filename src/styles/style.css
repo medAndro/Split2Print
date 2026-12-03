@@ -51,6 +51,8 @@ button:disabled { opacity: .48; cursor: default; }
 .identity, .actions, .section-title, .zoom-controls { display: flex; align-items: center; gap: .65rem; }
 .identity h1 { font-size: 1.3rem; margin: 0; letter-spacing: -.035em; }
 .identity-note { padding-left: .7rem; margin-left: .1rem; border-left: 1px solid var(--line); color: var(--muted); font-size: .8125rem; }
+.language-link { display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: .4rem; color: var(--accent); font-size: .875rem; font-weight: 650; text-decoration: none; }
+.language-link:hover { text-decoration: underline; text-underline-offset: .2em; }
 .brand-mark { width: 1.65rem; height: 1.65rem; flex: none; }
 .actions { gap: .5rem; }
 .actions .primary { padding-inline: 1.15rem; }
@@ -249,9 +251,10 @@ dialog::backdrop { background: #17292c77; }
   .editor { grid-template-columns: minmax(0, 1fr) 17.5rem; }
   .settings-section { padding-inline: .9rem; }
   .workspace-footer { padding-inline: .85rem; }
-}
-@media (max-width: 740px) {
+  .topbar { gap: .65rem; padding-inline: .75rem; }
   .identity-note { display: none; }
+  .actions { gap: .3rem; }
+  .actions button, .actions .primary { padding-inline: .65rem; }
 }
 @media (max-width: 680px) {
   .topbar { height: auto; min-height: 4rem; padding: .65rem .75rem; flex-wrap: wrap; gap: .55rem; }

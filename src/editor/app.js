@@ -1,4 +1,7 @@
 import { clamp, edges, intersects, paperLayout, resizeBox } from './layout.js';
+import { message } from '../i18n/messages.js';
+
+const t = (key, values) => message(document.documentElement.lang, key, values);
 
 const $ = (id) => document.getElementById(id);
 const fileButtons = ['open', 'top-open', 'board-empty'].map($);
@@ -53,8 +56,8 @@ const dimensions = () => paperLayout(state);
 const millimetres = (value) => +value.toFixed(2);
 const positionKeys = ['x', 'y', 'w', 'h'];
 const sizeLabels = [
-  { key: 'w', button: $('selection-width'), input: $('selection-width-input'), label: '너비' },
-  { key: 'h', button: $('selection-height'), input: $('selection-height-input'), label: '높이' },
+  { key: 'w', button: $('selection-width'), input: $('selection-width-input'), label: 'width' },
+  { key: 'h', button: $('selection-height'), input: $('selection-height-input'), label: 'height' },
 ];
 
 function renderPlacement(updateInputs = true) {
@@ -64,7 +67,7 @@ function renderPlacement(updateInputs = true) {
     for (const { key, button, label } of sizeLabels) {
       const size = millimetres(state.box[key]) + ' mm';
       button.textContent = size;
-      button.setAttribute('aria-label', `레이어 ${label} ${size} 직접 입력`);
+      button.setAttribute('aria-label', t('layerDimension', { label: t(label), size }));
     }
     nodes.selection.style.setProperty('--selection-height', state.box.h * state.scale + 'px');
   }
@@ -151,7 +154,7 @@ function refreshLayers(focusLayer = false) {
     if (source.page) {
       const page = document.createElement('span');
       page.className = 'layer-page';
-      page.textContent = `${source.page}쪽`;
+      page.textContent = t('page', { page: source.page });
       choose.append(page);
     }
     choose.setAttribute('aria-label', source.name);
@@ -159,8 +162,8 @@ function refreshLayers(focusLayer = false) {
     choose.addEventListener('click', () => selectSource(source));
     const remove = document.createElement('button');
     remove.className = 'icon-button layer-remove';
-    remove.title = '레이어 삭제';
-    remove.setAttribute('aria-label', source.name + ' 삭제');
+    remove.title = t('removeLayer');
+    remove.setAttribute('aria-label', t('removeNamedLayer', { name: source.name }));
     remove.append(makeIcon('trash'));
     remove.addEventListener('click', () => removeSource(source));
     row.append(choose, remove);
@@ -243,7 +246,7 @@ function notice(message, error = false, persistent = false) {
   if (!persistent) messageTimer = setTimeout(() => { el.hidden = true; }, 4800);
 }
 
-const pdfRoot = './vendor/pdfjs-dist/';
+const pdfRoot = new URL('/vendor/pdfjs-dist/', location.origin).href;
 let renderer;
 function getRenderer() {
   renderer ??= import(pdfRoot + 'build/pdf.mjs').then((module) => {
@@ -323,14 +326,14 @@ function choosePdfPages(name, total) {
   const options = { signal: events.signal };
   let first = 1;
   let confirmed = false;
-  const pageLabel = (page) => `${page}쪽`;
+  const pageLabel = (page) => t('page', { page });
   function updateCount() {
-    $('pdf-count').textContent = `${selected.size}쪽 선택`;
+    $('pdf-count').textContent = t('pagesSelected', { count: selected.size });
     $('pdf-add').disabled = selected.size === 0;
   }
   function renderGroup() {
     const last = Math.min(first + pagesPerGroup - 1, total);
-    $('pdf-range').textContent = `${first}–${last}쪽 / 전체 ${total}쪽`;
+    $('pdf-range').textContent = t('pageRange', { first, last, total });
     $('pdf-prev').disabled = first === 1;
     $('pdf-next').disabled = last === total;
     $('pdf-pages').replaceChildren(...Array.from({ length: last - first + 1 }, (_, index) => {
@@ -349,7 +352,7 @@ function choosePdfPages(name, total) {
     }));
   }
   $('pdf-filename').textContent = name;
-  $('pdf-help').textContent = `${total}쪽짜리 PDF입니다. 모두 불러오면 시간이 걸릴 수 있어요. 레이어로 추가할 페이지만 골라 주세요.`;
+  $('pdf-help').textContent = t('largePdf', { total });
   $('notice').hidden = true;
   renderGroup();
   updateCount();
@@ -391,10 +394,10 @@ async function importPdf(file) {
     const failed = [];
     let count = 0;
     for (const [index, page] of pages.reverse().entries()) {
-      notice(`PDF 페이지를 여는 중… ${index + 1} / ${pages.length}`, false, true);
+      notice(t('importingPages', { current: index + 1, total: pages.length }), false, true);
       try {
         const image = await renderPdfPage(pdf, page);
-        addSource({ name: `${file.name} · ${page}쪽`, fileName: file.name, page, image });
+        addSource({ name: t('pdfLayerName', { name: file.name, page }), fileName: file.name, page, image });
         count++;
       } catch {
         failed.push(page);
@@ -415,29 +418,29 @@ async function loadFiles(files) {
   let skipped = 0;
   try {
     for (const [index, file] of files.entries()) {
-      notice(`파일을 여는 중… ${index + 1} / ${files.length}`, false, true);
+      notice(t('importingFiles', { current: index + 1, total: files.length }), false, true);
       try {
         if (/\.pdf$/i.test(file.name)) {
           const result = await importPdf(file);
           added += result.count;
           if (result.skipped) skipped++;
-          if (result.failed.length) failed.push(`${file.name} (${result.failed.length}쪽)`);
+          if (result.failed.length) failed.push(t('failedPages', { name: file.name, count: result.failed.length }));
         } else {
           addSource(await readImage(file));
           added++;
         }
       } catch (error) {
-        failed.push(error.name === 'PasswordException' ? file.name + ' (암호 필요)' : file.name);
+        failed.push(error.name === 'PasswordException' ? t('password', { name: file.name }) : file.name);
       }
     }
     refreshLayers();
     if (failed.length) {
-      const names = failed.slice(0, 2).join(', ') + (failed.length > 2 ? ` 외 ${failed.length - 2}개` : '');
-      notice(`${added}개 추가 · 열 수 없는 파일 ${names}`, true);
+      const names = failed.slice(0, 2).join(', ') + (failed.length > 2 ? t('moreFailures', { count: failed.length - 2 }) : '');
+      notice(t('importFailures', { count: added, names }), true);
     } else if (added) {
-      notice(`레이어 ${added}개를 추가했습니다.`);
+      notice(t('importedLayers', { count: added }));
     } else if (skipped) {
-      notice('PDF 가져오기를 건너뛰었습니다.');
+      notice(t('skippedPdf'));
     }
   } finally {
     setBusy(false);
@@ -458,7 +461,7 @@ let writer;
 function getWriter() {
   writer ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './vendor/pdf-lib/pdf-lib.min.js';
+    script.src = '/vendor/pdf-lib/pdf-lib.min.js';
     script.onload = () => resolve(window.PDFLib);
     script.onerror = () => { writer = null; reject(new Error('PDF writer unavailable')); };
     document.head.append(script);
@@ -470,7 +473,7 @@ async function savePdf() {
   const { tiles, layers, w, h } = snapshot();
   if (busy || !layers.length) return;
   setBusy(true);
-  notice('PDF를 만드는 중…', false, true);
+  notice(t('workingPdf'), false, true);
   try {
     const library = await getWriter();
     const pdf = await library.PDFDocument.create();
@@ -503,9 +506,9 @@ async function savePdf() {
     link.download = (layers.length === 1 ? layers[0].name.replace(/\.[^./]+$/, '') : 'Split2Print') + ' - A4.pdf';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    notice(`A4 ${tiles.length}쪽 PDF를 저장했습니다.`);
+    notice(t('savedPdf', { count: tiles.length }));
   } catch {
-    notice('PDF를 저장할 수 없습니다. 다시 시도해 주세요.', true);
+    notice(t('failedSave'), true);
   } finally {
     setBusy(false);
   }
@@ -578,7 +581,7 @@ function buildTiles(target, output, urls, forPrint = false) {
     if (forPrint) return tile;
     const figure = document.createElement('figure');
     const label = document.createElement('figcaption');
-    label.textContent = `${index + 1}쪽`;
+    label.textContent = t('page', { page: index + 1 });
     figure.append(tile, label);
     return figure;
   }));
@@ -609,7 +612,7 @@ async function showPreview(focusMargins = false) {
   } catch {
     releaseImageUrls(previewUrls);
     previewUrls = null;
-    notice('미리보기를 만들 수 없습니다. 파일 크기를 줄여 다시 시도해 주세요.', true);
+    notice(t('failedPreview'), true);
   } finally {
     setBusy(false);
   }
@@ -635,7 +638,7 @@ async function printPages() {
       css.remove();
     }
   } catch {
-    notice('인쇄 화면을 열 수 없습니다. PDF로 저장한 뒤 인쇄해 주세요.', true);
+    notice(t('failedPrint'), true);
   } finally {
     releaseImageUrls(urls);
     setBusy(false);
@@ -811,6 +814,9 @@ nodes.desk.addEventListener('drop', (event) => {
   void loadFiles([...event.dataTransfer.files]);
 });
 $('preview').addEventListener('click', () => void showPreview());
+$('language-link').addEventListener('click', (event) => {
+  event.currentTarget.target = state.layers.length ? '_blank' : '_self';
+});
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
 const marginInputs = document.querySelectorAll('[data-margin]');
 const marginSteps = [...document.querySelectorAll('[data-margin-step]')];
