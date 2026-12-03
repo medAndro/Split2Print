@@ -1,9 +1,13 @@
-const siteFiles = ['index.html', 'style.css', 'app.js', 'layout.js', 'licenses.html', 'logo.svg'];
 const pdfjsResources = ['build/pdf.mjs', 'build/pdf.worker.mjs', 'cmaps', 'iccs', 'standard_fonts', 'wasm', 'LICENSE'];
 
 // Public paths and their sources are shared by the build and local preview.
 export const siteAssets = new Map([
-  ...siteFiles.map((file) => [file, file]),
+  ['index.html', 'src/pages/index.html'],
+  ['licenses.html', 'src/pages/licenses.html'],
+  ['app.js', 'src/editor/app.js'],
+  ['layout.js', 'src/editor/layout.js'],
+  ['style.css', 'src/styles/style.css'],
+  ['logo.svg', 'src/assets/logo.svg'],
   ...pdfjsResources.map((file) => ['vendor/pdfjs-dist/' + file, 'node_modules/pdfjs-dist/' + file]),
   ['vendor/pdfjs-dist/standard_fonts/liberation-fonts-1.07.4.tar.gz', 'third-party/liberation-fonts-1.07.4.tar.gz'],
   ['vendor/pdf-lib/pdf-lib.min.js', 'node_modules/pdf-lib/dist/pdf-lib.min.js'],

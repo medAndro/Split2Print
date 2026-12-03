@@ -2,7 +2,7 @@ import { cp, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { siteAssets } from './site-assets.mjs';
 
-const root = new URL('./', import.meta.url);
+const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
 for (const [output, source] of siteAssets) {
   const destination = new URL(output, dist);
