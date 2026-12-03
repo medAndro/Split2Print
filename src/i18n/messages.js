@@ -17,7 +17,7 @@ const copy = {
   add: ['파일 추가', 'Add files'],
   preview: ['출력 미리보기', 'Preview'],
   save: ['PDF 저장', 'Save PDF'],
-  print: ['인쇄', 'Print'],
+  print: ['{paper} 인쇄', 'Print {paper}'],
   workspace: ['편집 작업판', 'Editing workspace'],
   addToBoard: ['작업판에 파일 추가', 'Add files to the workspace'],
   selection: ['레이어 선택. 방향키로 이동, Delete 키로 삭제', 'Selected layer. Use arrow keys to move it or Delete to remove it'],

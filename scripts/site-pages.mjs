@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { defaultPaper } from '../src/editor/layout.js';
 import { message } from '../src/i18n/messages.js';
 import { languages, locales } from '../src/i18n/locales.js';
 import { fontFacesForText, localeFonts } from './site-fonts.mjs';
@@ -33,6 +34,8 @@ export async function renderPage({ name, locale, detectLocale }) {
     shareImage: `${siteUrl}/share/home-${locale}.png`,
     licensesPath: `${homePath}licenses.html`,
     pageFont: font ? `/vendor/${font.id}/index.css` : '/vendor/pretendard/pretendardvariable-dynamic-subset.css',
+    paperSize: defaultPaper.name,
+    print: message(locale, 'print', { paper: defaultPaper.name }),
   };
   const fragments = {
     menuFonts: menuFontRules ? `<style>\n${menuFontRules}\n</style>` : '',

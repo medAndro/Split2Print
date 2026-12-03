@@ -1,5 +1,6 @@
 export const edges = ['top', 'right', 'bottom', 'left'];
 export const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+export const defaultPaper = { name: 'A4', width: 210, height: 297 };
 
 const resizeDirections = {
   n: [0, -1], ne: [1, -1], e: [1, 0], se: [1, 1],
@@ -36,8 +37,8 @@ export function resizeBox(box, handle, dx, dy) {
   };
 }
 
-export function paperLayout({ orientation, rows, cols, margins, sheetMargins }) {
-  const [w, h] = orientation === 'landscape' ? [297, 210] : [210, 297];
+export function paperLayout({ paper = defaultPaper, orientation, rows, cols, margins, sheetMargins }) {
+  const [w, h] = orientation === 'landscape' ? [paper.height, paper.width] : [paper.width, paper.height];
   const columnWidths = Array(cols).fill(w);
   const rowHeights = Array(rows).fill(h);
   const tiles = [];

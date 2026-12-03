@@ -1,10 +1,11 @@
-import { clamp, edges, intersects, paperLayout, resizeBox } from './layout.js';
+import { clamp, defaultPaper, edges, intersects, paperLayout, resizeBox } from './layout.js';
 import { message } from '../i18n/messages.js';
 
 const t = (key, values) => message(document.documentElement.lang, key, values);
 
 const $ = (id) => document.getElementById(id);
 const fileButtons = ['open', 'top-open', 'board-empty'].map($);
+const printLabels = document.querySelectorAll('[data-print-label]');
 const layerList = $('layers');
 const nodes = {
   board: $('board'), stage: $('stage'), desk: $('desk'), guides: $('guides'),
@@ -43,7 +44,7 @@ function makeIcon(name) {
 for (const element of document.querySelectorAll('[data-icon]')) element.prepend(makeIcon(element.dataset.icon));
 
 const state = {
-  orientation: 'landscape', rows: 2, cols: 2, zoom: 1, scale: 1,
+  paper: defaultPaper, orientation: 'landscape', rows: 2, cols: 2, zoom: 1, scale: 1,
   showGrid: true, selected: false, layers: [], source: null,
   margins: { top: 5, right: 5, bottom: 5, left: 5 },
   get box() { return this.source?.box; },
@@ -100,6 +101,10 @@ function renderStage() {
 
 function renderGrid() {
   const { width, height, tiles, rowHeights, columnWidths } = dimensions();
+  const paper = state.paper.name;
+  $('paper-size').textContent = paper;
+  const printLabel = t('print', { paper });
+  for (const label of printLabels) label.textContent = printLabel;
   $('measure-width').textContent = millimetres(width) + ' mm';
   $('measure-height').textContent = millimetres(height) + ' mm';
   for (const button of document.querySelectorAll('[data-orientation]')) {

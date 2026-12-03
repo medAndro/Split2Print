@@ -43,7 +43,7 @@
       <button id="top-open" data-icon="plus">{{add}}</button>
       <button id="preview" data-icon="eye">{{preview}}</button>
       <button id="save" data-icon="download">{{save}}</button>
-      <button id="print" class="primary" data-icon="print">{{print}}</button>
+      <button id="print" class="primary" data-icon="print"><span data-print-label>{{print}}</span></button>
     </div>
   </header>
   <main class="editor">
@@ -87,15 +87,15 @@
     </section>
     <aside class="settings" aria-label="{{settings}}">
       <section class="settings-section paper-section">
-        <div class="section-title"><h2>{{paper}}</h2><span class="paper-size">A4</span></div>
-        <label class="field-label" id="orientation-label">{{orientation}}</label>
+        <div class="section-title"><h2>{{paper}}</h2><span id="paper-size" class="paper-size">{{paperSize}}</span></div>
+        <span class="field-label" id="orientation-label">{{orientation}}</span>
         <div class="segmented" role="group" aria-labelledby="orientation-label">
           <button data-orientation="portrait" data-icon="portrait">{{portrait}}</button>
           <button data-orientation="landscape" data-icon="landscape">{{landscape}}</button>
         </div>
         <div class="field-pair">
-          <div><label for="rows">{{rows}} <small>{{rowsHint}}</small></label><div class="number-field stepper"><button data-step="rows:-1" data-icon="minus" aria-label="{{fewerRows}}"></button><input id="rows" type="number" min="1" max="10" value="2"><button data-step="rows:1" data-icon="plus" aria-label="{{moreRows}}"></button></div></div>
-          <div><label for="cols">{{cols}} <small>{{colsHint}}</small></label><div class="number-field stepper"><button data-step="cols:-1" data-icon="minus" aria-label="{{fewerCols}}"></button><input id="cols" type="number" min="1" max="10" value="2"><button data-step="cols:1" data-icon="plus" aria-label="{{moreCols}}"></button></div></div>
+          <div><label for="rows">{{rows}} <small>{{rowsHint}}</small></label><div class="number-field stepper"><button data-step="rows:-1" data-icon="minus" aria-label="{{fewerRows}}"></button><input id="rows" type="number" inputmode="numeric" min="1" max="10" value="2"><button data-step="rows:1" data-icon="plus" aria-label="{{moreRows}}"></button></div></div>
+          <div><label for="cols">{{cols}} <small>{{colsHint}}</small></label><div class="number-field stepper"><button data-step="cols:-1" data-icon="minus" aria-label="{{fewerCols}}"></button><input id="cols" type="number" inputmode="numeric" min="1" max="10" value="2"><button data-step="cols:1" data-icon="plus" aria-label="{{moreCols}}"></button></div></div>
         </div>
       </section>
       <section class="settings-section">
@@ -164,7 +164,7 @@
       </div>
     </fieldset>
     <div id="preview-pages" class="preview-pages"></div>
-    <div class="dialog-footer"><span id="preview-status" role="status" hidden></span><button id="preview-save" data-icon="download">{{save}}</button><button id="preview-print" class="primary" data-icon="print">{{print}}</button></div>
+    <div class="dialog-footer"><span id="preview-status" role="status" hidden></span><button id="preview-save" data-icon="download">{{save}}</button><button id="preview-print" class="primary" data-icon="print"><span data-print-label>{{print}}</span></button></div>
   </dialog>
   <div id="print-pages" aria-hidden="true"></div>
 </body>

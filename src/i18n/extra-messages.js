@@ -18,7 +18,7 @@ export const extraCopy = {
   add: ['追加', '添加文件', 'Añadir', 'Adicionar'],
   preview: ['プレビュー', '预览', 'Vista previa', 'Prévia'],
   save: ['PDF保存', '保存 PDF', 'Guardar PDF', 'Salvar PDF'],
-  print: ['印刷', '打印', 'Imprimir', 'Imprimir'],
+  print: ['{paper}で印刷', '{paper} 打印', 'Imprimir en {paper}', 'Imprimir em {paper}'],
   workspace: ['編集エリア', '编辑区', 'Área de edición', 'Área de edição'],
   addToBoard: ['編集エリアにファイルを追加', '向编辑区添加文件', 'Añadir archivos al área de edición', 'Adicionar arquivos à área de edição'],
   selection: ['選択中のレイヤー。矢印キーで移動、Deleteキーで削除', '已选图层。用方向键移动，按 Delete 删除', 'Capa seleccionada. Muévela con las flechas o elimínala con Supr', 'Camada selecionada. Use as setas para mover ou Delete para excluir'],

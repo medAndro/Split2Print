@@ -180,8 +180,19 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
 .paper-size, .unit-tag { font-size: .75rem; color: var(--muted); }
 .paper-size { padding: .16rem .42rem; border: 1px solid var(--line); border-radius: .3rem; font-weight: 700; }
 .field-label, .field-pair label { display: block; margin-bottom: .4rem; font-size: .875rem; color: var(--muted); }
-.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .95rem; }
-.segmented button { min-height: 2.8rem; }
+.paper-section .section-title { margin-bottom: .6875rem; }
+.paper-section .field-pair { margin-bottom: 0; }
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .125rem;
+  margin-bottom: .625rem;
+  padding: .125rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--panel);
+}
+.segmented button { min-height: 2.125rem; padding: .375rem .5rem; border-color: transparent; border-radius: .25rem; background: transparent; }
 .segmented button[aria-pressed="true"], .layer[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: #93c7ba; }
 .field-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-bottom: .55rem; }
 .field-pair label .number-field { margin-top: .35rem; }
@@ -191,8 +202,11 @@ h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
 .number-field input { width: 100%; min-width: 0; border: 0; background: transparent; padding: .42rem .1rem; font-variant-numeric: tabular-nums; appearance: textfield; }
 .number-field input::-webkit-inner-spin-button, .number-field input::-webkit-outer-spin-button { appearance: none; }
 .stepper { padding: 0; gap: 0; }
-.stepper input { text-align: center; font-weight: 700; }
-.stepper button { width: 2.25rem; flex: none; padding: 0; min-height: 2.25rem; background: white; border: 0; }
+.stepper input { align-self: stretch; text-align: center; font-weight: 700; }
+.stepper:has(input:focus) { outline: 2px solid var(--accent); outline-offset: -1px; }
+.stepper input:focus-visible { outline: none; }
+.stepper button { width: 2.25rem; flex: none; padding: 0; min-height: 2.25rem; background: transparent; color: var(--muted); border: 0; }
+:is(.segmented, .stepper) button:focus-visible { outline-offset: -2px; }
 .check { display: flex; align-items: center; gap: .45rem; margin-top: .8rem; font-size: .875rem; min-height: 1.5rem; }
 .check input { margin: 0; width: 1rem; height: 1rem; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -302,6 +316,8 @@ dialog::backdrop { background: #17292c77; }
   .pdf-pages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 400px) {
+  .actions { align-items: stretch; }
+  .actions button { min-width: 0; white-space: normal; }
   .workspace-footer { --toolbar-gap: .25rem; flex-wrap: wrap; }
   .zoom-controls .icon-button { width: 2.25rem; }
   .zoom-controls output { min-width: 2.15rem; }
@@ -319,6 +335,3 @@ small { font-size: .8125rem; }
 details { margin-top: .85rem; }
 details summary { padding-block: .4rem; color: var(--muted); font-size: .875rem; cursor: pointer; }
 details[open] summary { margin-bottom: .45rem; }
-.stepper button { min-height: 2.65rem; }
-.segmented button { font-size: .95rem; min-height: 3rem; }
-.segmented .icon { width: 1.25rem; height: 1.25rem; }
