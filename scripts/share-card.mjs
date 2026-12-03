@@ -8,7 +8,8 @@ if (!locales.includes(locale) || !destination) {
   process.exitCode = 1;
 } else {
   const source = await readFile(new URL('../src/assets/share/home.svg', import.meta.url), 'utf8');
+  const font = await readFile(new URL('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', import.meta.url));
   const svg = source.replace(/\{\{(\w+)\}\}/g, (_, key) =>
-    escapeMarkup(key === 'locale' ? locale : message(locale, key)));
+    key === 'fontData' ? font.toString('base64') : escapeMarkup(key === 'locale' ? locale : message(locale, key)));
   await writeFile(destination, svg);
 }

@@ -1,5 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" lang="{{locale}}">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" lang="{{locale}}" font-family="Pretendard Variable, sans-serif">
   <title>{{cardAlt}}</title>
+  <style>
+    @font-face {
+      font-family: 'Pretendard Variable';
+      font-style: normal;
+      font-weight: 45 920;
+      src: url(data:font/woff2;base64,{{fontData}}) format('woff2');
+    }
+  </style>
   <defs>
     <pattern id="desk-dots" width="16" height="16" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1.2" fill="#bdcdd0"/>
@@ -13,14 +21,14 @@
     <rect width="40" height="40" rx="8" fill="#00685d"/>
     <path d="M5 5h13v13H5zm17 0h13v13H22zM5 22h13v13H5z" fill="#e4f3ee"/>
     <path d="M22 22h13v13H22z" fill="#80cbb8"/>
-    <text x="53" y="30" fill="#1b2830" font-family="Segoe UI, sans-serif" font-size="31" font-weight="700">Split2Print</text>
+    <text x="53" y="30" fill="#1b2830" font-size="31" font-weight="700">Split2Print</text>
   </g>
-  <g fill="#1b2830" font-family="Malgun Gothic, Segoe UI, sans-serif" font-size="56" font-weight="700">
+  <g fill="#1b2830" font-size="56" font-weight="700">
     <text x="72" y="239">{{cardTitle1}}</text>
     <text x="72" y="312">{{cardTitle2}}</text>
     <text x="72" y="385" fill="#00685d">{{cardTitle3}}</text>
   </g>
-  <text x="74" y="467" fill="#53636c" font-family="Malgun Gothic, Segoe UI, sans-serif" font-size="26">{{cardCaption}}</text>
+  <text x="74" y="467" fill="#53636c" font-size="26">{{cardCaption}}</text>
   <g transform="translate(640 120)">
     <rect width="488" height="390" rx="20" fill="#e4eaec"/>
     <rect width="488" height="390" rx="20" fill="url(#desk-dots)"/>
