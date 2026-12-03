@@ -980,6 +980,18 @@ nodes.desk.addEventListener('drop', (event) => {
 $('preview').addEventListener('click', () => void showPreview());
 const languagePicker = $('language-picker');
 const languageToggle = languagePicker.querySelector('summary');
+const languageMenu = languagePicker.querySelector('.language-options');
+function alignLanguageMenu() {
+  if (!languagePicker.open) return;
+  const gutter = 12;
+  const { left } = languageToggle.getBoundingClientRect();
+  const availableRight = document.documentElement.clientWidth - gutter;
+  const menuLeft = clamp(left, gutter, Math.max(gutter, availableRight - languageMenu.offsetWidth));
+  languageMenu.style.setProperty('--language-menu-offset', `${menuLeft - left}px`);
+}
+languagePicker.addEventListener('toggle', alignLanguageMenu);
+window.addEventListener('resize', alignLanguageMenu);
+new ResizeObserver(alignLanguageMenu).observe(languagePicker.parentElement);
 for (const link of languagePicker.querySelectorAll('a')) {
   link.addEventListener('click', (event) => {
     if (link.hasAttribute('aria-current')) event.preventDefault();
@@ -997,7 +1009,7 @@ languagePicker.addEventListener('keydown', (event) => {
   languageToggle.focus();
 });
 $('close-preview').addEventListener('click', () => nodes.dialog.close());
-const paperChoices = paperPresets.map((preset) => {
+const paperChoices = new Map(paperPresets.map((preset) => {
   const button = document.createElement('button');
   button.type = 'button';
   const name = document.createElement('span');
@@ -1012,15 +1024,17 @@ const paperChoices = paperPresets.map((preset) => {
     renderGrid();
     paperDialog.close();
   });
-  return button;
-});
+  return [preset.name, button];
+}));
 let paperWasChosen = false;
-$('paper-presets').append(...paperChoices);
+let preferredPapers = [];
+const paperOptions = $('paper-presets');
+paperOptions.append(...paperChoices.values());
 paperButton.addEventListener('click', () => {
-  const selected = paperPresets.indexOf(state.paper);
-  paperChoices.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
+  paperOptions.prepend(...preferredPapers.map((paper) => paperChoices.get(paper)));
+  for (const [paper, button] of paperChoices) button.setAttribute('aria-pressed', String(paper === state.paper.name));
   paperDialog.showModal();
-  paperChoices[selected].focus();
+  paperChoices.get(state.paper.name).focus();
 });
 $('close-paper').addEventListener('click', () => paperDialog.close());
 paperDialog.addEventListener('close', () => paperButton.focus({ preventScroll: true }));
@@ -1029,7 +1043,8 @@ async function applyInitialPaper() {
   try {
     const response = await fetch('/api/paper-default', { signal: AbortSignal.timeout(1500) });
     if (!response.ok) return;
-    const { paper } = await response.json();
+    const { paper, preferredPapers: priorities } = await response.json();
+    if (Array.isArray(priorities)) preferredPapers = priorities.filter((name) => paperChoices.has(name));
     const preset = paperPresets.find(({ name }) => name === paper);
     if (preset && preset !== state.paper && !paperWasChosen && !paperDialog.open && !state.layers.length && !busy) {
       state.paper = preset;

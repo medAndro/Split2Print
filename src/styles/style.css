@@ -56,9 +56,8 @@ button:disabled { opacity: .48; cursor: default; }
   height: 4.25rem; padding: 0 1.5rem; background: #fff; border-bottom: 1px solid var(--line);
 }
 .identity, .actions, .section-title, .zoom-controls { display: flex; align-items: center; gap: .65rem; }
-.identity { position: relative; }
 .identity h1 { font-size: 1.3rem; line-height: 1.1; margin: 0; letter-spacing: -.035em; }
-.language-picker { margin: 0; }
+.language-picker { position: relative; margin: 0; }
 .language-picker > summary { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0; list-style: none; cursor: pointer; border-radius: .4rem; }
 .language-picker > summary::-webkit-details-marker { display: none; }
 .language-picker > summary:hover, .language-picker[open] > summary { background: var(--accent-soft); }
@@ -66,7 +65,8 @@ button:disabled { opacity: .48; cursor: default; }
 .language-options {
   position: absolute;
   z-index: 5;
-  inset: calc(100% + .25rem) auto auto 0;
+  inset: calc(100% + .25rem) auto auto var(--language-menu-offset, 0px);
+  width: max-content;
   min-width: 12rem;
   margin: 0;
   padding: .25rem;
