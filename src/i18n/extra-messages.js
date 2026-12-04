@@ -62,6 +62,8 @@ export const extraCopy = {
   layerList: ['ファイルのレイヤー', '文件图层', 'Capas de archivos', 'Camadas de arquivos'],
   layerReorder: ['レイヤーの順序を変更。上下にドラッグするか矢印キーを使用', '调整图层顺序。上下拖动或使用方向键', 'Cambiar el orden. Arrastra o usa las flechas arriba y abajo', 'Alterar a ordem. Arraste ou use as setas para cima e para baixo'],
   licenses: ['オープンソースライセンス', '开源许可证', 'Licencias de código abierto', 'Licenças de código aberto'],
+  guideMedia: ['ガイドの画像', '使用指南图片', 'Imagen de la guía', 'Imagem do guia'],
+  publicDomain: ['パブリックドメイン', '公有领域', 'Dominio público', 'Domínio público'],
   serviceAbout: ['サービス情報', '关于服务', 'Acerca de', 'Sobre'],
   aboutIntro: ['大きな絵を複数の用紙に分けて印刷します。用紙を貼り合わせれば、一般的なプリンターでも大きなポスターを作れます。', '把大图分到多张纸上打印，再把纸张拼起来。普通打印机也能制作大海报。', 'Imprime una imagen grande en varias hojas. Únelas para hacer un cartel grande con una impresora común.', 'Imprima uma imagem grande em várias folhas. Junte-as para montar um cartaz grande com uma impressora comum.'],
   aboutAudience: [
@@ -82,6 +84,7 @@ export const extraCopy = {
   notices: ['お知らせ', '公告', 'Novedades', 'Novidades'],
   privacyPolicy: ['プライバシーポリシー', '隐私政策', 'Política de privacidad', 'Política de privacidade'],
   editor: ['ポスター分割印刷の編集画面', '海报分割打印编辑器', 'Editor de impresión en mosaico', 'Editor de impressão de pôster'],
+  openEditor: ['分割印刷を使う', '开始使用', 'Abrir el editor', 'Abrir o editor'],
   licenseIntro: ['このアプリで使用しているライブラリや素材のライセンスと著作権表示です。', '这里列出了此应用所用库和资源的许可证及版权声明。', 'Avisos de licencia y copyright de las bibliotecas y recursos de la aplicación.', 'Avisos de licença e direitos autorais das bibliotecas e dos recursos do aplicativo.'],
   profile: ['ICCプロファイル', 'ICC 配置文件', 'Perfiles ICC', 'Perfis ICC'],
   foxit: ['Foxitフォント', 'Foxit 字体', 'Fuentes Foxit', 'Fontes Foxit'],

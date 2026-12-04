@@ -16,6 +16,7 @@ export const siteAssets = new Map([
   ['style.css', 'src/styles/style.css'],
   ['logo.svg', 'src/assets/logo.svg'],
   ['language.svg', 'src/assets/language.svg'],
+  ['guide-assets', 'src/assets/guide'],
   ...locales.map((locale) => [`share/home-${locale}.png`, `src/assets/share/home-${locale}.png`]),
   ['vendor/pretendard/pretendardvariable-dynamic-subset.css', pretendardRoot + 'web/variable/pretendardvariable-dynamic-subset.css'],
   ['vendor/pretendard/woff2-dynamic-subset', pretendardRoot + 'web/variable/woff2-dynamic-subset'],

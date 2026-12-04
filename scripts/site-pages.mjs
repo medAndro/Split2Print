@@ -25,6 +25,15 @@ for (const [section, translations] of Object.entries(siteInfo)) {
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeMarkup = (value) => value.replace(/[&<>"']/g, (character) => entities[character]);
 
+function renderPrintExample({ image, stillImage, width, height, alt, caption }) {
+  const imagePath = `/guide-assets/${escapeMarkup(image)}`;
+  const picture = `<img src="${imagePath}" alt="${escapeMarkup(alt)}" width="${width}" height="${height}" loading="lazy">`;
+  return `<figure class="print-example">
+    ${stillImage ? `<picture><source media="(prefers-reduced-motion: reduce)" srcset="/guide-assets/${escapeMarkup(stillImage)}">${picture}</picture>` : picture}
+    ${caption ? `<figcaption>${escapeMarkup(caption)}</figcaption>` : ''}
+  </figure>`;
+}
+
 const sitemapUrls = [...sitePages.keys()]
   .filter((path) => path !== 'index.html' && path !== 'licenses.html')
   .map((path) => `  <url><loc>${escapeMarkup(siteUrl + '/' + path.replace(/index\.html$/, ''))}</loc></url>`);
@@ -46,7 +55,6 @@ export async function renderPage({ name, locale, detectLocale, section }) {
   const information = section ? siteInfo[section][locale] : null;
   const alternateLocales = section ? Object.keys(siteInfo[section]) : locales;
   const pagePath = (code) => `/${code}/${section ? section + '/' : name === 'licenses' ? 'licenses.html' : ''}`;
-  const privacyLocale = locale === 'ko' ? 'ko' : 'en';
   const language = languages[locale];
   const font = localeFonts[locale];
   const menuFontRules = name === 'index'
@@ -63,8 +71,7 @@ export async function renderPage({ name, locale, detectLocale, section }) {
     aboutPath: `${homePath}about/`,
     guidePath: `${homePath}guide/`,
     noticesPath: `${homePath}notices/`,
-    privacyPath: `/${privacyLocale}/privacy/`,
-    privacyLocale,
+    privacyPath: `${homePath}privacy/`,
     contactEmail,
     pageFont: font ? `/vendor/${font.id}/index.css` : '/vendor/pretendard/pretendardvariable-dynamic-subset.css',
     paperSize: defaultPaper.name,
@@ -90,12 +97,11 @@ export async function renderPage({ name, locale, detectLocale, section }) {
     }).join('\n          '),
   };
   if (information) {
-    fragments.infoSections = information.sections.map(([heading, paragraph]) =>
-      `<section><h2>${escapeMarkup(heading)}</h2><p>${escapeMarkup(paragraph)}</p></section>`).join('\n    ');
-    const otherLanguage = locale === 'ko' ? 'en' : 'ko';
-    fragments.infoLanguage = section === 'privacy'
-      ? `<a href="${pagePath(otherLanguage)}" lang="${otherLanguage}" hreflang="${otherLanguage}">${languages[otherLanguage].name}</a>`
-      : '';
+    fragments.infoSections = information.sections.map(([heading, paragraph, examples = []]) =>
+      `<section><h2>${escapeMarkup(heading)}</h2><p>${escapeMarkup(paragraph)}</p>${examples.map(renderPrintExample).join('')}</section>`).join('\n    ');
+    fragments.infoEditor = section === 'guide' || section === 'privacy'
+      ? `<a class="info-editor-button" href="${homePath}">${escapeMarkup(message(locale, 'openEditor'))}</a>`
+      : `<a href="${homePath}">${escapeMarkup(message(locale, 'editor'))}</a>`;
     fragments.infoContact = section === 'privacy'
       ? `<p class="info-contact"><a href="mailto:${contactEmail}">${contactEmail}</a></p>`
       : '';
