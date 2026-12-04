@@ -60,7 +60,6 @@ const copy = {
   layers: ['레이어', 'Layers'],
   layerList: ['파일 레이어', 'File layers'],
   layerReorder: ['레이어 순서 변경. 위아래로 끌거나 방향키 사용', 'Reorder layer. Drag or use the up and down arrow keys'],
-  showGrid: ['격자와 페이지 번호 표시', 'Show grid and page numbers'],
   licenses: ['오픈소스 라이선스', 'Open-source licenses'],
   serviceAbout: ['서비스 정보', 'About'],
   aboutIntro: ['큰 그림을 여러 장으로 나눠서 분할 인쇄하세요. 종이를 이어 붙이면 일반 프린터로도 큰 포스터를 만들 수 있습니다.', 'Print a large picture across several sheets. Join the sheets to make a large poster with a regular printer.'],

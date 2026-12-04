@@ -17,7 +17,7 @@ export const siteInfo = {
       intro: 'Split2Print에서 파일, 편집 설정, 접속 정보와 문의 내용을 어떻게 처리하는지 안내합니다.',
       sections: [
         ['파일과 출력물', '편집기에 추가한 이미지와 PDF는 브라우저에서 처리합니다. Split2Print 서버로 파일을 업로드하지 않습니다. 저장한 PDF와 인쇄 작업은 브라우저와 기기의 다운로드 및 인쇄 기능을 사용합니다.'],
-        ['브라우저에 저장하는 설정', '용지 크기와 방향, 여백, 행·열, 배율, 격자 표시, 선택 언어는 다음 방문에 복원할 수 있도록 해당 브라우저의 로컬 저장소에 보관합니다. 이 설정은 서버로 전송하지 않습니다. 브라우저에서 split2print.com의 사이트 데이터를 삭제하면 저장한 설정을 지울 수 있습니다.'],
+        ['브라우저에 저장하는 설정', '용지 크기와 방향, 여백, 행·열, 배율, 선택 언어는 다음 방문에 복원할 수 있도록 해당 브라우저의 로컬 저장소에 보관합니다. 이 설정은 서버로 전송하지 않습니다. 브라우저에서 split2print.com의 사이트 데이터를 삭제하면 저장한 설정을 지울 수 있습니다.'],
         ['접속 정보와 용지 추천', 'Cloudflare는 사이트를 제공하는 과정에서 IP 주소 등 접속 정보를 처리합니다. 용지 추천 기능은 Cloudflare가 IP 주소에서 추정한 국가 코드로 기본 용지와 규격 목록 순서를 정합니다. 편집기에는 추천 규격만 전달합니다.'],
         ['광고와 방침 변경', '현재 편집기에는 광고가 표시되지 않습니다. 광고를 도입해 개인정보 처리 방식이 바뀌면 이 페이지에 변경 사항을 안내합니다.'],
         ['이메일 문의와 권리 행사', '이메일로 문의하면 보낸 주소와 메시지, 보낸 첨부를 답변과 후속 처리에 사용합니다. 문의 처리에 필요한 기간 동안 보관하고, 법령에 따라 보관해야 하는 경우에는 해당 기간 동안 보관합니다. 문의 정보의 열람·정정·삭제를 요청하거나 개인정보 관련 문의를 보낼 때는 아래 이메일을 이용해 주세요.'],
@@ -28,7 +28,7 @@ export const siteInfo = {
       intro: 'This policy explains how Split2Print handles your files, editor settings, connection information, and messages.',
       sections: [
         ['Files and output', 'Images and PDFs you add to the editor are processed in your browser. Split2Print does not upload these files to its servers. PDF downloads and print jobs use your browser and device’s download and printing features.'],
-        ['Settings saved in your browser', 'Your browser’s local storage keeps your paper size and orientation, margins, grid dimensions, zoom, grid visibility, and selected language for future visits. These settings are not sent to the server. You can remove them by clearing site data for split2print.com in your browser.'],
+        ['Settings saved in your browser', 'Your browser’s local storage keeps your paper size and orientation, margins, grid dimensions, zoom, and selected language for future visits. These settings are not sent to the server. You can remove them by clearing site data for split2print.com in your browser.'],
         ['Connection information and paper recommendations', 'Cloudflare processes connection information, including your IP address, to deliver the site. The paper recommendation uses the country code Cloudflare estimates from your IP address to choose the initial paper size and order the available sizes. The editor receives the recommended sizes.'],
         ['Advertising and policy changes', 'The editor currently has no ads. If advertising changes how we handle information, we will describe those changes on this page.'],
         ['Email inquiries and your choices', 'If you email us, we use your address, message, and any attachments to reply and follow up. We keep them for as long as needed to handle your inquiry or for a retention period required by law. Use the address below for privacy questions or to request access to, correction of, or deletion of your inquiry details.'],

@@ -61,7 +61,6 @@ export const extraCopy = {
   layers: ['レイヤー', '图层', 'Capas', 'Camadas'],
   layerList: ['ファイルのレイヤー', '文件图层', 'Capas de archivos', 'Camadas de arquivos'],
   layerReorder: ['レイヤーの順序を変更。上下にドラッグするか矢印キーを使用', '调整图层顺序。上下拖动或使用方向键', 'Cambiar el orden. Arrastra o usa las flechas arriba y abajo', 'Alterar a ordem. Arraste ou use as setas para cima e para baixo'],
-  showGrid: ['グリッドとページ番号を表示', '显示网格和页码', 'Mostrar cuadrícula y números de página', 'Mostrar grade e números de página'],
   licenses: ['オープンソースライセンス', '开源许可证', 'Licencias de código abierto', 'Licenças de código aberto'],
   serviceAbout: ['サービス情報', '关于服务', 'Acerca de', 'Sobre'],
   aboutIntro: ['大きな絵を複数の用紙に分けて印刷します。用紙を貼り合わせれば、一般的なプリンターでも大きなポスターを作れます。', '把大图分到多张纸上打印，再把纸张拼起来。普通打印机也能制作大海报。', 'Imprime una imagen grande en varias hojas. Únelas para hacer un cartel grande con una impresora común.', 'Imprima uma imagem grande em várias folhas. Junte-as para montar um cartaz grande com uma impressora comum.'],

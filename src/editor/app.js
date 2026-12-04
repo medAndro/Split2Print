@@ -57,7 +57,7 @@ const state = {
   rows: isGridCount(preferences.rows) ? preferences.rows : 2,
   cols: isGridCount(preferences.cols) ? preferences.cols : 2,
   zoom: Number.isFinite(preferences.zoom) ? clamp(preferences.zoom, 0.5, 3) : 1,
-  scale: 1, showGrid: preferences.showGrid !== false, selected: false, layers: [], source: null,
+  scale: 1, selected: false, layers: [], source: null,
   margins: Object.fromEntries(edges.map((edge) => {
     const value = preferences.margins?.[edge];
     return [edge, Number.isFinite(value) ? Math.max(0, value) : 5];
@@ -132,17 +132,13 @@ function renderGrid() {
     const [axis, delta] = button.dataset.step.split(':');
     button.disabled = state[axis] + Number(delta) < 1 || state[axis] + Number(delta) > 10;
   }
-  nodes.guides.hidden = !state.showGrid;
   const tracks = (sizes) => sizes.map((size) => `minmax(0, ${size}fr)`).join(' ');
   nodes.guides.style.gridTemplate = tracks(rowHeights) + ' / ' + tracks(columnWidths);
-  const cells = tiles.map(({ row, col }, index) => {
+  const cells = tiles.map(({ row, col }) => {
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.classList.toggle('last-row', row === state.rows - 1);
     cell.classList.toggle('last-col', col === state.cols - 1);
-    const number = document.createElement('span');
-    number.textContent = index + 1;
-    cell.append(number);
     return cell;
   });
   nodes.guides.replaceChildren(...cells);
@@ -964,12 +960,6 @@ for (const { key, button, input } of sizeLabels) {
     finish(event.key === 'Enter', true);
   });
 }
-$('grid').checked = state.showGrid;
-$('grid').addEventListener('change', () => {
-  state.showGrid = $('grid').checked;
-  nodes.guides.hidden = !state.showGrid;
-  savePreferences({ showGrid: state.showGrid });
-});
 $('fit').addEventListener('click', () => fitSource(1, { width: state.box.w, height: state.box.h }));
 $('fill').addEventListener('click', fillSource);
 $('center').addEventListener('click', centerSource);
