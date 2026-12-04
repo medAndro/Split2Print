@@ -835,8 +835,8 @@ async function printPages() {
 let gesture;
 nodes.board.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || event.target.closest('.selection-measure, #board-empty')) return;
-  const current = event.target === nodes.selection || nodes.selection.contains(event.target)
-    ? state.source : state.layers.find((source) => source.image === event.target);
+  const handle = event.target.dataset.handle;
+  const current = handle ? state.source : state.layers.find((source) => source.image === event.target);
   if (!current) {
     state.selected = false;
     renderPlacement();
@@ -845,7 +845,7 @@ nodes.board.addEventListener('pointerdown', (event) => {
   if (current !== state.source || !state.selected) selectSource(current);
   gesture = {
     x: event.clientX, y: event.clientY, initial: { ...state.box }, source: current,
-    handle: event.target.dataset.handle, pointer: event.pointerId,
+    handle, pointer: event.pointerId,
   };
   nodes.selection.setPointerCapture(event.pointerId);
   nodes.selection.focus({ preventScroll: true });

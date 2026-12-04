@@ -113,7 +113,7 @@ button:disabled { opacity: .48; cursor: default; }
 .artwork, .guides { position: absolute; inset: 0; overflow: hidden; }
 .artwork:empty { pointer-events: none; }
 .artwork canvas, .selection { position: absolute; }
-.artwork canvas { display: block; }
+.artwork canvas { display: block; cursor: move; }
 .guides { display: grid; pointer-events: none; }
 .cell { border-right: 1px dashed #63857d; border-bottom: 1px dashed #63857d; }
 .cell.last-col { border-right: 0; }
@@ -126,9 +126,9 @@ button:disabled { opacity: .48; cursor: default; }
   overflow-clip-margin: .5rem;
   pointer-events: none;
 }
-.selection { margin-top: var(--selection-gutter); margin-left: var(--selection-gutter); pointer-events: auto; border: 1px solid var(--accent); cursor: move; }
+.selection { margin-top: var(--selection-gutter); margin-left: var(--selection-gutter); border: 1px solid var(--accent); }
 .selection:focus-visible { outline-offset: -2px; }
-.handle { position: absolute; width: 1rem; height: 1rem; display: grid; place-items: center; }
+.handle { position: absolute; width: 1rem; height: 1rem; display: grid; place-items: center; pointer-events: auto; }
 .handle::after { content: ""; width: .48rem; height: .48rem; background: white; border: 1px solid var(--accent); }
 .nw { left: -.5rem; top: -.5rem; cursor: nwse-resize; }
 .ne { right: -.5rem; top: -.5rem; cursor: nesw-resize; }
