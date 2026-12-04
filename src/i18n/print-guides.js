@@ -6,6 +6,7 @@ const screenshotHeights = {
   'zh-hans': [229, 240, 638],
   es: [220, 271, 626],
   'pt-br': [220, 317, 626],
+  de: [220, 317, 626],
 };
 
 function translatedGuide(locale, { title, intro, sections, images }) {
@@ -33,6 +34,25 @@ function translatedGuide(locale, { title, intro, sections, images }) {
 }
 
 const translations = {
+  de: {
+    title: 'Ein Poster auf mehreren Blättern drucken',
+    intro: 'Drucke ein großes Bild oder eine PDF-Datei mit einem normalen Drucker auf mehreren Blättern und klebe sie zu einem Poster zusammen. In diesem Beispiel verwenden wir vier A4-Blätter im Querformat.',
+    sections: [
+      ['1. Papierformat und Anzahl der Blätter wählen', 'Wähle in den Papiereinstellungen das Format und die Ausrichtung des Papiers im Drucker. Zeilen geben an, wie viele Blätter untereinander liegen, Spalten, wie viele nebeneinanderliegen. Wähle wie im Beispiel A4, Querformat, 2 Zeilen und 2 Spalten für insgesamt vier Blätter.'],
+      ['2. Datei hinzufügen und platzieren', 'Öffne ein Bild oder eine PDF-Datei über „Dateien öffnen“. Ziehe das Bild an die gewünschte Stelle. Mit den Griffen an den Ecken kannst du die Größe ändern. Damit das ganze Bild in den Druckbereich passt, wähle unter „Position und Größe“ die Option „An Papier anpassen“.'],
+      ['3. Druckvorschau und Ränder prüfen', 'Öffne die „Vorschau“ und prüfe, wie das Bild auf die einzelnen Blätter verteilt wird. Gib oben, unten, links und rechts in Millimetern an, welchen Rand dein Drucker frei lässt. Passe die 5 mm aus dem Beispiel an deinen Drucker an.'],
+      ['4. In Originalgröße drucken und zusammenkleben', 'Drucke direkt oder speichere zuerst eine PDF-Datei. Wähle im Druckdialog dasselbe Papierformat und dieselbe Ausrichtung wie im Editor. Stelle die Skalierung auf „Tatsächliche Größe“ oder 100 %. Lege die Ausdrucke zeilenweise von links oben nach rechts unten aus. Schneide die weißen Ränder an den Übergängen bei Bedarf ab und klebe die Blätter von hinten mit Klebeband zusammen.'],
+    ],
+    images: {
+      paper: 'Papiereinstellungen mit A4 im Querformat, 2 Zeilen und 2 Spalten.',
+      dragging: 'Das Katzenbild wird verschoben, an einer Ecke verkleinert und am mittleren Griff der rechten Kante in die Breite gezogen.',
+      draggingCaption: 'Ziehe das Bild in der Mitte, um es zu verschieben. Die Eckgriffe behalten das Seitenverhältnis bei. Mit den Griffen mittig am Rand änderst du die Größe nur in Zugrichtung. Dabei kann sich das Seitenverhältnis ändern.',
+      placement: '»Position und Größe« mit Eingabefeldern für Breite und Höhe sowie der Schaltfläche »An Papier anpassen«.',
+      preview: 'Druckvorschau des Katzenbilds auf vier A4-Blättern im Querformat mit 5 mm Rand an allen Seiten.',
+      pageOrder: 'Lege die Seiten 1 und 2 in die obere Reihe, die Seiten 3 und 4 darunter.',
+      assembly: 'Neben einem Drucker richten zwei Hände das Blatt rechts unten am vierteiligen Katzenposter aus.',
+    },
+  },
   en: {
     title: 'How to print a poster across multiple sheets',
     intro: 'Print a large image or PDF on several sheets and join them to make a poster with an ordinary printer. This example uses four landscape A4 sheets, but you can also use Letter or another supported paper size.',

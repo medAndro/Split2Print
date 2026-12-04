@@ -79,8 +79,22 @@ export const siteInfo = {
         ['Contato por e-mail e exercício de direitos', 'Se você entrar em contato por e-mail, usaremos seu endereço, sua mensagem e os anexos para responder e acompanhar a solicitação. Mantemos essas informações pelo tempo necessário para atender à solicitação ou pelo prazo exigido por lei. Use o endereço abaixo para tirar dúvidas sobre privacidade ou solicitar acesso, correção ou exclusão dos dados da sua solicitação.'],
       ],
     },
+    de: {
+      title: 'Datenschutzerklärung',
+      intro: 'Hier erfährst du, wie Split2Print mit deinen Dateien, Editor-Einstellungen, Verbindungsdaten und Anfragen umgeht.',
+      sections: [
+        ['Dateien und Ausgabe', 'Bilder und PDF-Dateien, die du hinzufügst, werden in deinem Browser verarbeitet. Split2Print lädt diese Dateien nicht auf seine Server hoch. Zum Speichern von PDFs und zum Drucken werden die Download- und Druckfunktionen deines Browsers und Geräts verwendet.'],
+        ['Im Browser gespeicherte Einstellungen', 'Papierformat und Ausrichtung, Druckränder, Zeilen und Spalten, Zoom und Sprache bleiben im lokalen Speicher deines Browsers. So stehen sie beim nächsten Besuch wieder zur Verfügung. Die Einstellungen werden nicht an den Server übermittelt. Du kannst sie löschen, indem du die Website-Daten für split2print.com in deinem Browser entfernst.'],
+        ['Verbindungsdaten und Papierempfehlungen', 'Cloudflare verarbeitet Verbindungsdaten wie die IP-Adresse, um die Website bereitzustellen. Anhand des Ländercodes, den Cloudflare aus deiner IP-Adresse ableitet, werden das anfängliche Papierformat und die Reihenfolge der verfügbaren Formate festgelegt. Der Editor erhält nur die empfohlenen Papierformate.'],
+        ['Werbung und Änderungen an der Datenschutzerklärung', 'Der Editor zeigt derzeit keine Werbung. Wenn sich die Verarbeitung personenbezogener Daten durch die Einführung von Werbung ändert, informieren wir dich auf dieser Seite darüber.'],
+        ['Anfragen per E-Mail und deine Rechte', 'Wenn du uns per E-Mail kontaktierst, verwenden wir deine Absenderadresse, deine Nachricht und deine Anhänge, um dir zu antworten und deine Anfrage weiter zu bearbeiten. Wir bewahren diese Daten so lange auf, wie es für die Bearbeitung nötig oder gesetzlich vorgeschrieben ist. Über die unten angegebene E-Mail-Adresse kannst du Fragen zum Datenschutz stellen oder Auskunft, Berichtigung oder Löschung der Daten zu deiner Anfrage verlangen.'],
+      ],
+    },
   },
   notices: {
+    de: { title: 'Neuigkeiten', intro: 'Funktionen und Änderungen in Split2Print.', sections: [
+      ['Papierformate und gespeicherte Einstellungen', 'In den Papiereinstellungen stehen A4, A3, A5, ISO B4 und B5, Letter und Legal zur Auswahl. Papierformat, Druckränder, Sprache und weitere Einstellungen werden beim nächsten Besuch im selben Browser wiederhergestellt.'],
+    ] },
     ko: { title: '공지사항', intro: 'Split2Print의 기능과 변경 사항을 안내합니다.', sections: [
       ['용지 규격 선택과 설정 저장', '용지 설정에서 A4, A3, A5, ISO B4·B5, Letter, Legal을 고를 수 있습니다. 직접 고른 용지, 여백, 언어 등은 같은 브라우저에서 다시 열 때 복원됩니다.'],
     ] },

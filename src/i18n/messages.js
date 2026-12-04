@@ -1,4 +1,7 @@
 import { extraCopy, extraLocales } from './extra-messages.js';
+import { germanCopy } from './de-messages.js';
+
+const localeCopy = { de: germanCopy };
 
 const copy = {
   // Keep editor and share-card copy together so both use the same locale.
@@ -130,10 +133,11 @@ const copy = {
 export function message(locale, key, values = {}) {
   const translations = copy[key];
   if (!translations) throw new Error(`Unknown translation key: ${key}`);
-  const extraIndex = extraLocales.indexOf(locale.toLowerCase());
-  const translation = extraIndex === -1
-    ? translations[locale === 'ko' ? 0 : 1]
-    : extraCopy[key]?.[extraIndex];
+  const code = locale.toLowerCase();
+  const extraIndex = extraLocales.indexOf(code);
+  const translation = Object.hasOwn(localeCopy, code)
+    ? localeCopy[code][key]
+    : extraIndex === -1 ? translations[code === 'ko' ? 0 : 1] : extraCopy[key]?.[extraIndex];
   if (!translation) throw new Error(`Missing ${locale} translation: ${key}`);
   return translation.replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
 }

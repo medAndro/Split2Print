@@ -10,6 +10,7 @@ export const siteAssets = new Map([
   ['layout.js', 'src/editor/layout.js'],
   ['preferences.js', 'src/preferences.js'],
   ['i18n/messages.js', 'src/i18n/messages.js'],
+  ['i18n/de-messages.js', 'src/i18n/de-messages.js'],
   ['i18n/extra-messages.js', 'src/i18n/extra-messages.js'],
   ['i18n/locales.js', 'src/i18n/locales.js'],
   ['i18n/detect.js', 'src/i18n/detect.js'],

@@ -5,6 +5,7 @@ export const languages = {
   'zh-hans': { tag: 'zh-Hans', name: '简体中文', region: 'zh_CN' },
   es: { tag: 'es', name: 'Español', region: 'es_ES' },
   'pt-br': { tag: 'pt-BR', name: 'Português', region: 'pt_BR' },
+  de: { tag: 'de', name: 'Deutsch', region: 'de_DE' },
 };
 
 export const locales = Object.keys(languages);
