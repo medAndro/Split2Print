@@ -9,7 +9,7 @@ export const languages = {
   fr: { tag: 'fr', name: 'Français', region: 'fr_FR' },
   ru: { tag: 'ru', name: 'Русский', region: 'ru_RU' },
   it: { tag: 'it', name: 'Italiano', region: 'it_IT' },
-  id: { tag: 'id', name: 'Indonesian', region: 'id_ID' },
+  id: { tag: 'id', name: 'Bahasa Indonesia', region: 'id_ID' },
   nl: { tag: 'nl', name: 'Nederlands', region: 'nl_NL' },
   pl: { tag: 'pl', name: 'Polski', region: 'pl_PL' },
   tr: { tag: 'tr', name: 'Türkçe', region: 'tr_TR' },
