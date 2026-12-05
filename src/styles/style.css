@@ -213,7 +213,7 @@ button:disabled { opacity: .48; cursor: default; }
 :lang(ko) :is(.info-document, .about-content) { word-break: keep-all; overflow-wrap: anywhere; }
 :is(.info-document, .about-contact) a { color: var(--accent); text-underline-offset: .2em; }
 h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
-.section-title { justify-content: space-between; margin-bottom: .75rem; }
+.section-title { min-height: 2.375rem; justify-content: space-between; margin-bottom: .75rem; }
 .unit-tag { font-size: .75rem; color: var(--muted); }
 .paper-size { min-width: 5.25rem; padding-inline: .7rem; justify-content: space-between; }
 .paper-size > [data-icon] { display: flex; color: var(--muted); }
