@@ -7,6 +7,12 @@ import { fontFacesForText, localeFonts } from './site-fonts.mjs';
 
 const siteUrl = 'https://split2print.com';
 const contactEmail = 'admin@split2print.com';
+const menuCopyByFont = new Map();
+for (const [code, { id }] of Object.entries(localeFonts)) {
+  const names = menuCopyByFont.get(id) ?? [];
+  names.push(languages[code].name);
+  menuCopyByFont.set(id, names);
+}
 
 export const sitePages = new Map([
   ['index.html', { name: 'index', locale: 'ko', detectLocale: true }],
@@ -57,9 +63,10 @@ export async function renderPage({ name, locale, detectLocale, section }) {
   const pagePath = (code) => `/${code}/${section ? section + '/' : name === 'licenses' ? 'licenses.html' : ''}`;
   const language = languages[locale];
   const font = localeFonts[locale];
-  const menuFontRules = name === 'index'
-    ? (await Promise.all(Object.entries(localeFonts).filter(([code]) => code !== locale).map(([code, { id }]) =>
-      fontFacesForText(id, languages[code].name)))).join('\n')
+  const showLanguageMenu = section !== 'privacy';
+  const menuFontRules = showLanguageMenu
+    ? (await Promise.all([...menuCopyByFont].filter(([id]) => id !== font?.id).map(([id, names]) =>
+      fontFacesForText(id, names.join(' '))))).join('\n')
     : '';
   const settings = {
     locale: language.tag,
@@ -85,23 +92,28 @@ export async function renderPage({ name, locale, detectLocale, section }) {
   const fragments = {
     menuFonts: menuFontRules ? `<style>\n${menuFontRules}\n</style>` : '',
     detectScript: detectLocale ? '<script type="module" src="/i18n/detect.js"></script>' : '',
+    documentLanguageScript: showLanguageMenu ? '<script type="module" src="/i18n/detect.js"></script>' : '',
     alternates: alternateLocales.map((code) =>
       `<link rel="alternate" hreflang="${languages[code].tag}" href="${siteUrl}${pagePath(code)}">`).join('\n  ')
       + `\n  <link rel="alternate" hreflang="x-default" href="${siteUrl}${name === 'index' ? '/' : pagePath('en')}">`,
     ogAlternates: locales.filter((code) => code !== locale).map((code) =>
       `<meta property="og:locale:alternate" content="${languages[code].region}">`).join('\n  '),
-    languageOptions: [locale, ...locales.filter((code) => code !== locale)].map((code) => {
+    languageOptions: [locale, ...alternateLocales.filter((code) => code !== locale)].map((code) => {
       const option = languages[code];
       const current = code === locale ? ' aria-current="page"' : '';
-      return `<li><a href="/${code}/" lang="${option.tag}" hreflang="${option.tag}" rel="noopener"${current}>${escapeMarkup(option.name)}</a></li>`;
+      return `<li><a href="${pagePath(code)}" lang="${option.tag}" hreflang="${option.tag}" rel="noopener"${current}>${escapeMarkup(option.name)}</a></li>`;
     }).join('\n          '),
   };
+  fragments.documentLanguagePicker = showLanguageMenu ? `<details class="language-picker">
+        <summary aria-label="${escapeMarkup(message(locale, 'language'))}"><img src="/language.svg" alt="" width="26" height="24"></summary>
+        <ul class="language-options">
+          ${fragments.languageOptions}
+        </ul>
+      </details>` : '';
   if (information) {
     fragments.infoSections = information.sections.map(([heading, paragraph, examples = []]) =>
       `<section><h2>${escapeMarkup(heading)}</h2><p>${escapeMarkup(paragraph)}</p>${examples.map(renderPrintExample).join('')}</section>`).join('\n    ');
-    fragments.infoEditor = section === 'guide' || section === 'privacy'
-      ? `<a class="info-editor-button" href="${homePath}">${escapeMarkup(message(locale, 'openEditor'))}</a>`
-      : `<a href="${homePath}">${escapeMarkup(message(locale, 'editor'))}</a>`;
+    fragments.infoEditor = `<a class="info-editor-button" href="${homePath}">${escapeMarkup(message(locale, 'openEditor'))}</a>`;
     fragments.infoContact = section === 'privacy'
       ? `<p class="info-contact"><a href="mailto:${contactEmail}">${contactEmail}</a></p>`
       : '';

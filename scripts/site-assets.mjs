@@ -12,6 +12,7 @@ export const siteAssets = new Map([
   ['i18n/messages.js', 'src/i18n/messages.js'],
   ['i18n/de-messages.js', 'src/i18n/de-messages.js'],
   ['i18n/extra-messages.js', 'src/i18n/extra-messages.js'],
+  ['i18n/expansion-messages.js', 'src/i18n/expansion-messages.js'],
   ['i18n/locales.js', 'src/i18n/locales.js'],
   ['i18n/detect.js', 'src/i18n/detect.js'],
   ['style.css', 'src/styles/style.css'],
@@ -22,7 +23,7 @@ export const siteAssets = new Map([
   ['vendor/pretendard/pretendardvariable-dynamic-subset.css', pretendardRoot + 'web/variable/pretendardvariable-dynamic-subset.css'],
   ['vendor/pretendard/woff2-dynamic-subset', pretendardRoot + 'web/variable/woff2-dynamic-subset'],
   ['vendor/pretendard/LICENSE.txt', pretendardRoot + 'LICENSE.txt'],
-  ...Object.values(localeFonts).flatMap(({ id }) =>
+  ...[...new Set(Object.values(localeFonts).map(({ id }) => id))].flatMap((id) =>
     ['index.css', 'files', 'LICENSE'].map((file) => [`vendor/${id}/${file}`, `node_modules/@fontsource-variable/${id}/${file}`])),
   ...pdfjsResources.map((file) => ['vendor/pdfjs-dist/' + file, 'node_modules/pdfjs-dist/' + file]),
   ['vendor/pdfjs-dist/standard_fonts/liberation-fonts-1.07.4.tar.gz', 'third-party/liberation-fonts-1.07.4.tar.gz'],

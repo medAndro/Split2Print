@@ -1,6 +1,7 @@
 import { locales } from './locales.js';
 import { message } from './messages.js';
 import { printGuides } from './print-guides.js';
+import { expansionNotices, expansionPrivacy } from './expansion-content.js';
 
 // Static information pages use plain text so the renderer can escape all copy.
 export const siteInfo = {
@@ -13,6 +14,7 @@ export const siteInfo = {
     ],
   }])),
   privacy: {
+    ...expansionPrivacy,
     ko: {
       title: '개인정보처리방침',
       intro: 'Split2Print에서 파일, 편집 설정, 접속 정보와 문의 내용을 어떻게 처리하는지 안내합니다.',
@@ -29,8 +31,8 @@ export const siteInfo = {
       intro: 'This policy explains how Split2Print handles your files, editor settings, connection information, and messages.',
       sections: [
         ['Files and output', 'Images and PDFs you add to the editor are processed in your browser. Split2Print does not upload these files to its servers. PDF downloads and print jobs use your browser and device’s download and printing features.'],
-        ['Settings saved in your browser', 'Your browser’s local storage keeps your paper size and orientation, margins, grid dimensions, zoom, and selected language for future visits. These settings are not sent to the server. You can remove them by clearing site data for split2print.com in your browser.'],
-        ['Connection information and paper recommendations', 'Cloudflare processes connection information, including your IP address, to deliver the site. The paper recommendation uses the country code Cloudflare estimates from your IP address to choose the initial paper size and order the available sizes. The editor receives the recommended sizes.'],
+        ['Settings saved in your browser', 'Your browser’s local storage keeps your paper size and orientation, margins, rows and columns, zoom, and selected language for future visits. These settings are not sent to the server. You can remove them by clearing site data for split2print.com in your browser.'],
+        ['Connection information and paper recommendations', 'Cloudflare processes connection information, including your IP address, to deliver the site. The paper recommendation uses the country code Cloudflare estimates from your IP address to choose the initial paper size and order the available sizes. The editor receives only the recommended sizes.'],
         ['Advertising and policy changes', 'The editor currently has no ads. If advertising changes how we handle information, we will describe those changes on this page.'],
         ['Email inquiries and your choices', 'If you email us, we use your address, message, and any attachments to reply and follow up. We keep them for as long as needed to handle your inquiry or for a retention period required by law. Use the address below for privacy questions or to request access to, correction of, or deletion of your inquiry details.'],
       ],
@@ -63,7 +65,7 @@ export const siteInfo = {
       sections: [
         ['Archivos y resultados', 'Las imágenes y los PDF que añades al editor se procesan en tu navegador. Split2Print no sube estos archivos a sus servidores. Para guardar un PDF o imprimir, se usan las funciones de descarga e impresión de tu navegador y dispositivo.'],
         ['Configuración guardada en el navegador', 'El tamaño y la orientación del papel, los márgenes, el número de filas y columnas, el nivel de zoom y el idioma elegido se guardan en el almacenamiento local del navegador para recuperarlos en tu próxima visita. Estos ajustes no se envían al servidor. Puedes borrarlos eliminando los datos de split2print.com en tu navegador.'],
-        ['Datos de conexión y recomendaciones de papel', 'Cloudflare trata datos de conexión, como la dirección IP, para ofrecer el sitio. A partir del código de país que Cloudflare estima usando tu IP, se elige el tamaño de papel inicial y el orden de las opciones. El editor solo recibe los tamaños recomendados.'],
+        ['Datos de conexión y recomendaciones de papel', 'Cloudflare trata datos de conexión, como la dirección IP, para ofrecer el sitio. La función de recomendación de papel usa el código de país que Cloudflare estima a partir de tu IP para elegir el tamaño de papel inicial y el orden de la lista. El editor solo recibe los tamaños recomendados.'],
         ['Publicidad y cambios en la política', 'Actualmente, el editor no muestra anuncios. Si la incorporación de publicidad cambia cómo tratamos los datos personales, explicaremos los cambios en esta página.'],
         ['Consultas por correo electrónico y ejercicio de derechos', 'Si nos escribes por correo electrónico, usamos tu dirección, tu mensaje y tus archivos adjuntos para responder y dar seguimiento a tu consulta. Conservamos esta información durante el tiempo necesario para atenderla o durante el plazo que exija la ley. Usa la dirección que aparece abajo si tienes preguntas sobre privacidad o quieres solicitar el acceso, la rectificación o la eliminación de los datos de tu consulta.'],
       ],
@@ -86,12 +88,13 @@ export const siteInfo = {
         ['Dateien und Ausgabe', 'Bilder und PDF-Dateien, die du hinzufügst, werden in deinem Browser verarbeitet. Split2Print lädt diese Dateien nicht auf seine Server hoch. Zum Speichern von PDFs und zum Drucken werden die Download- und Druckfunktionen deines Browsers und Geräts verwendet.'],
         ['Im Browser gespeicherte Einstellungen', 'Papierformat und Ausrichtung, Druckränder, Zeilen und Spalten, Zoom und Sprache bleiben im lokalen Speicher deines Browsers. So stehen sie beim nächsten Besuch wieder zur Verfügung. Die Einstellungen werden nicht an den Server übermittelt. Du kannst sie löschen, indem du die Website-Daten für split2print.com in deinem Browser entfernst.'],
         ['Verbindungsdaten und Papierempfehlungen', 'Cloudflare verarbeitet Verbindungsdaten wie die IP-Adresse, um die Website bereitzustellen. Anhand des Ländercodes, den Cloudflare aus deiner IP-Adresse ableitet, werden das anfängliche Papierformat und die Reihenfolge der verfügbaren Formate festgelegt. Der Editor erhält nur die empfohlenen Papierformate.'],
-        ['Werbung und Änderungen an der Datenschutzerklärung', 'Der Editor zeigt derzeit keine Werbung. Wenn sich die Verarbeitung personenbezogener Daten durch die Einführung von Werbung ändert, informieren wir dich auf dieser Seite darüber.'],
+        ['Werbung und Änderungen an der Datenschutzerklärung', 'Im Editor wird derzeit keine Werbung angezeigt. Wenn sich die Verarbeitung personenbezogener Daten durch die Einführung von Werbung ändert, informieren wir dich auf dieser Seite darüber.'],
         ['Anfragen per E-Mail und deine Rechte', 'Wenn du uns per E-Mail kontaktierst, verwenden wir deine Absenderadresse, deine Nachricht und deine Anhänge, um dir zu antworten und deine Anfrage weiter zu bearbeiten. Wir bewahren diese Daten so lange auf, wie es für die Bearbeitung nötig oder gesetzlich vorgeschrieben ist. Über die unten angegebene E-Mail-Adresse kannst du Fragen zum Datenschutz stellen oder Auskunft, Berichtigung oder Löschung der Daten zu deiner Anfrage verlangen.'],
       ],
     },
   },
   notices: {
+    ...expansionNotices,
     de: { title: 'Neuigkeiten', intro: 'Funktionen und Änderungen in Split2Print.', sections: [
       ['Papierformate und gespeicherte Einstellungen', 'In den Papiereinstellungen stehen A4, A3, A5, ISO B4 und B5, Letter und Legal zur Auswahl. Papierformat, Druckränder, Sprache und weitere Einstellungen werden beim nächsten Besuch im selben Browser wiederhergestellt.'],
     ] },

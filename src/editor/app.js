@@ -68,6 +68,7 @@ const state = {
 const point = 72 / 25.4;
 const dimensions = () => paperLayout(state);
 const numberFormat = new Intl.NumberFormat(document.documentElement.lang);
+const percentFormat = new Intl.NumberFormat(document.documentElement.lang, { style: 'percent' });
 const millimetres = (value) => +value.toFixed(2);
 const positionKeys = ['x', 'y', 'w', 'h'];
 const sizeLabels = [
@@ -81,8 +82,13 @@ function renderPlacement(updateInputs = true) {
     positionElement(nodes.selection, state.box);
     for (const { key, button, label } of sizeLabels) {
       const size = millimetres(state.box[key]) + ' mm';
+      const labelText = t(label);
       button.textContent = size;
-      button.setAttribute('aria-label', t('layerDimension', { label: t(label), size }));
+      button.setAttribute('aria-label', t('layerDimension', {
+        label: labelText,
+        lowerLabel: labelText.toLocaleLowerCase(document.documentElement.lang),
+        size,
+      }));
     }
     nodes.selection.style.setProperty('--selection-height', state.box.h * state.scale + 'px');
   }
@@ -109,7 +115,7 @@ function renderStage() {
   nodes.stage.style.width = width * state.scale + 'px';
   nodes.stage.style.height = height * state.scale + 'px';
   nodes.stage.style.setProperty('--stage-height', nodes.stage.style.height);
-  $('zoom-value').textContent = Math.round(state.zoom * 100) + '%';
+  $('zoom-value').textContent = percentFormat.format(state.zoom);
   $('zoom-out').disabled = state.zoom <= 0.5;
   $('zoom-in').disabled = state.zoom >= 3;
   renderPlacement();

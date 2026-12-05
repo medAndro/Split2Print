@@ -1,8 +1,14 @@
 import { readFile } from 'node:fs/promises';
 
+const notoSans = { id: 'noto-sans', family: 'Noto Sans Variable' };
+
 export const localeFonts = {
   ja: { id: 'noto-sans-jp', family: 'Noto Sans JP Variable' },
   'zh-hans': { id: 'noto-sans-sc', family: 'Noto Sans SC Variable' },
+  ru: notoSans,
+  nl: notoSans,
+  pl: notoSans,
+  tr: notoSans,
 };
 
 const fontRules = new Map();

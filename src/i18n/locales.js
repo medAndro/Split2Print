@@ -6,11 +6,18 @@ export const languages = {
   es: { tag: 'es', name: 'Español', region: 'es_ES' },
   'pt-br': { tag: 'pt-BR', name: 'Português', region: 'pt_BR' },
   de: { tag: 'de', name: 'Deutsch', region: 'de_DE' },
+  fr: { tag: 'fr', name: 'Français', region: 'fr_FR' },
+  ru: { tag: 'ru', name: 'Русский', region: 'ru_RU' },
+  it: { tag: 'it', name: 'Italiano', region: 'it_IT' },
+  id: { tag: 'id', name: 'Indonesian', region: 'id_ID' },
+  nl: { tag: 'nl', name: 'Nederlands', region: 'nl_NL' },
+  pl: { tag: 'pl', name: 'Polski', region: 'pl_PL' },
+  tr: { tag: 'tr', name: 'Türkçe', region: 'tr_TR' },
 };
 
 export const locales = Object.keys(languages);
 
-const aliases = { zh: 'zh-hans', pt: 'pt-br' };
+const aliases = { zh: 'zh-hans', pt: 'pt-br', in: 'id' };
 
 export function preferredLocale(preferences) {
   for (const preference of preferences) {

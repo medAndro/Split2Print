@@ -1,14 +1,15 @@
+import { expansionCopy, expansionLocales } from './expansion-messages.js';
+
 // Japanese, Simplified Chinese, Spanish, Brazilian Portuguese, in that order.
-export const extraLocales = ['ja', 'zh-hans', 'es', 'pt-br'];
-export const extraCopy = {
+const establishedCopy = {
   siteName: ['ポスター分割印刷', '海报分割打印', 'Impresión en mosaico', 'Impressão de pôster'],
   language: ['言語を変更', '切换语言', 'Cambiar idioma', 'Alterar idioma'],
   title: ['A4用紙でポスターを分割印刷する無料ツール | Split2Print', '免费 A4 海报分割打印 | Split2Print', 'Impresión gratuita de pósteres en varias hojas A4 | Split2Print', 'Impressão grátis de pôster em folhas A4 | Split2Print'],
   description: [
-    '掲示物や教材を複数のA4用紙に分けて印刷し、貼り合わせて大きなポスターにできます。幼稚園、保育園、学校、役所、職場で無料で使えます。',
-    '把大图分到多张 A4 等小尺寸纸张上打印，再拼成一张大海报。幼儿园、托育机构、学校、政府机关和公司均可免费使用。',
-    'Imprime un póster en varias hojas A4 y únelas para obtener un cartel grande. Gratis para preescolares, guarderías, escuelas, organismos públicos y empresas.',
-    'Imprima um pôster em várias folhas A4 e junte-as para montar um cartaz grande. Grátis para creches, pré-escolas, escolas, órgãos públicos e empresas.',
+    '幼稚園や保育園の掲示物、学校の教材、役所や会社の案内表示を大きく作れます。A4などの小さな用紙に分けて印刷し、貼り合わせて使える無料ツールです。',
+    '为幼儿园和托育机构布告栏、学校教学资料以及政府机关和企业公告制作大海报。可免费分到多张 A4 等小尺寸纸张上打印并拼接。',
+    'Crea carteles grandes para murales de preescolar y guardería, materiales escolares y avisos de organismos públicos y empresas. Imprime en varias hojas A4 y únelas gratis.',
+    'Crie cartazes grandes para murais de creches e pré-escolas, materiais escolares e avisos de órgãos públicos e empresas. Imprima em várias folhas A4 e junte-as grátis.',
   ],
   cardTitle1: ['大きな画像・PDFを', '将大图和 PDF', 'Imprime imágenes', 'Imprima imagens'],
   cardTitle2: ['複数のA4用紙に', '分成多张 A4 纸', 'y PDF en varias', 'e PDFs em várias'],
@@ -53,7 +54,7 @@ export const extraCopy = {
   height: ['高さ', '高度', 'Altura', 'Altura'],
   center: ['中央に配置', '居中', 'Centrar', 'Centralizar'],
   fitPaper: ['用紙に合わせる', '适应纸张', 'Ajustar al papel', 'Ajustar ao papel'],
-  fillHint: ['縦横比を変えて印刷領域全体に合わせる', '拉伸至整个打印区域', 'Estirar hasta llenar el área de impresión', 'Esticar para preencher a área de impressão'],
+  fillHint: ['縦横比を変えて印刷領域全体に合わせる', '改变宽高比以填满整个打印区域', 'Cambiar la proporción para llenar toda el área de impresión', 'Alterar a proporção para preencher toda a área de impressão'],
   fill: ['全面に広げる', '填满', 'Rellenar', 'Preencher'],
   coordinates: ['正確な位置', '精确位置', 'Posición exacta', 'Posição exata'],
   horizontalPosition: ['横方向の位置', '水平位置', 'Posición horizontal', 'Posição horizontal'],
@@ -75,8 +76,8 @@ export const extraCopy = {
   aboutPage: ['サービス紹介', '服务介绍', 'Sobre Split2Print', 'Sobre o Split2Print'],
   aboutPageTitle: ['複数のA4用紙から大きなポスターを作る', '用多张 A4 纸制作大海报', 'Cómo hacer un póster grande con hojas A4', 'Como montar um pôster grande com folhas A4'],
   aboutStoryTitle: ['幼稚園から始まった分割印刷', '从幼儿园开始的分割打印', 'Una herramienta nacida en un jardín de infancia', 'Uma ferramenta que começou no jardim de infância'],
-  aboutUseTitle: ['A4用紙4枚で掲示物を作る', '用四张 A4 纸制作展板', 'Un cartel con cuatro hojas A4', 'Um cartaz com quatro folhas A4'],
-  aboutUse: ['用紙を A4、グリッドを縦2枚・横2枚に設定し、絵を配置します。印刷プレビューで余白を確認し、印刷した用紙をページ順に貼り合わせます。', '纸张选择 A4，网格设为 2 行 2 列，然后放入图片。打印前在预览中检查边距，打印后按页码拼接。', 'Elige A4, 2 filas y 2 columnas y coloca la imagen. Revisa los márgenes en la vista previa y une las hojas impresas en el orden de las páginas.', 'Escolha A4, 2 linhas e 2 colunas e posicione a imagem. Confira as margens na prévia e junte as folhas impressas na ordem das páginas.'],
+  aboutUseTitle: ['A4用紙4枚で掲示板を飾る', '用四张 A4 纸装饰布告栏', 'Decora un tablón con cuatro hojas A4', 'Decore um mural com quatro folhas A4'],
+  aboutUse: ['用紙設定をA4の2行2列にして絵を配置すると、上下2枚・左右2枚で印刷できます。プレビューで余白を確認し、印刷した用紙をページ順に貼り合わせます。', '在纸张设置中选择 A4、2 行 2 列并放入图片，即可按上下两张、左右两张进行打印。打印前在预览中检查边距，打印后按页码顺序拼接。', 'Configura el papel en A4 con 2 filas y 2 columnas y coloca la imagen para imprimir dos hojas arriba y abajo y dos a lo ancho. Revisa los márgenes en Vista previa y une las hojas impresas en el orden de las páginas.', 'Defina o papel como A4 com 2 linhas e 2 colunas e posicione a imagem para imprimir duas folhas na vertical e duas na horizontal. Confira as margens em Prévia e junte as folhas impressas na ordem das páginas.'],
   closeAbout: ['サービス情報を閉じる', '关闭服务信息', 'Cerrar información del servicio', 'Fechar informações do serviço'],
   createdBy: ['開発者', '开发者', 'Creado por', 'Criado por'],
   contact: ['お問い合わせ', '联系', 'Contacto', 'Contato'],
@@ -90,8 +91,8 @@ export const extraCopy = {
   foxit: ['Foxitフォント', 'Foxit 字体', 'Fuentes Foxit', 'Fontes Foxit'],
   pakoLicenses: ['MITおよびZlib', 'MIT 和 Zlib', 'MIT y Zlib', 'MIT e Zlib'],
   fontException: ['GPL v2とフォント例外', 'GPL v2 及字体例外', 'GPL v2 con excepción para fuentes', 'GPL v2 com exceção para fontes'],
-  fontDownload: ['Liberation Fonts 1.07.4の対応ソースをダウンロード', '下载 Liberation Fonts 1.07.4 的对应源代码', 'Descargar el código fuente correspondiente de Liberation Fonts 1.07.4', 'Baixar o código-fonte correspondente da Liberation Fonts 1.07.4'],
-  fontSourceBefore: ['フォントソースは', '字体源代码与', 'El código fuente de la fuente coincide con el ', 'O código-fonte da fonte é idêntico ao '],
+  fontDownload: ['Liberation Fonts 1.07.4の対応ソースをダウンロード', '下载 Liberation Fonts 1.07.4 的对应源代码', 'Descargar el código fuente correspondiente de Liberation Fonts 1.07.4', 'Baixar o código-fonte correspondente de Liberation Fonts 1.07.4'],
+  fontSourceBefore: ['フォントソースは', '字体源代码与 ', 'El código fuente tipográfico coincide con el ', 'O código-fonte tipográfico é idêntico ao '],
   fontSourceLink: ['Debianミラーの元のソースアーカイブ', 'Debian 镜像的原始源代码压缩包', 'archivo original del repositorio espejo de Debian', 'arquivo original do espelho Debian'],
   fontSourceAfter: ['と同じで、フォントのソースとビルドファイルを含みます。', '相同，包含字体源文件及构建文件。', ' e incluye los archivos fuente y de compilación.', ' e inclui arquivos-fonte e de compilação.'],
   pdfPicker: ['PDFページを選択', '选择 PDF 页面', 'Seleccionar páginas del PDF', 'Selecionar páginas do PDF'],
@@ -110,7 +111,7 @@ export const extraCopy = {
   bottom: ['下', '下', 'Inf.', 'Inf.'],
   left: ['左', '左', 'Izq.', 'Esq.'],
   right: ['右', '右', 'Der.', 'Dir.'],
-  layerDimension: ['レイヤーの{label}を入力。現在は{size}', '输入图层{label}，当前为 {size}', 'Introducir {label} de la capa. Valor actual: {size}', 'Digitar {label} da camada. Valor atual: {size}'],
+  layerDimension: ['レイヤーの{label}を入力。現在は{size}', '输入图层{label}，当前为 {size}', 'Introducir {lowerLabel} de la capa. Valor actual: {size}', 'Digitar {lowerLabel} da camada. Valor atual: {size}'],
   page: ['{page}ページ', '第 {page} 页', 'Página {page}', 'Página {page}'],
   removeLayer: ['レイヤーを削除', '删除图层', 'Eliminar capa', 'Excluir camada'],
   removeNamedLayer: ['{name}を削除', '删除 {name}', 'Eliminar {name}', 'Excluir {name}'],
@@ -124,7 +125,7 @@ export const extraCopy = {
   password: ['{name}（パスワードが必要）', '{name}（需要密码）', '{name} (requiere contraseña)', '{name} (requer senha)'],
   moreFailures: ['、ほか{count}件', '，另有 {count} 个', ' y {count} más', ' e mais {count}'],
   importFailures: ['追加したレイヤー: {count}。開けなかったファイル: {names}', '已添加 {count} 个图层。无法打开：{names}', 'Capas añadidas: {count}. No se pudieron abrir: {names}', 'Camadas adicionadas: {count}. Não foi possível abrir: {names}'],
-  importedLayers: ['{count}件のレイヤーを追加しました。', '已添加 {count} 个图层。', 'Capas añadidas: {count}.', 'Camadas adicionadas: {count}.'],
+  importedLayers: ['レイヤーを{count}個追加しました。', '已添加 {count} 个图层。', 'Capas añadidas: {count}.', 'Camadas adicionadas: {count}.'],
   skippedPdf: ['PDFの読み込みをスキップしました。', '已跳过 PDF 导入。', 'Se omitió la importación del PDF.', 'A importação do PDF foi ignorada.'],
   workingPdf: ['PDFを作成しています…', '正在生成 PDF…', 'Generando el PDF…', 'Gerando PDF…'],
   savedPdf: ['{paper}のPDFを保存しました。ページ数: {count}', '已保存 {paper} PDF，共 {count} 页。', 'PDF {paper} guardado. Páginas: {count}.', 'PDF {paper} salvo. Páginas: {count}.'],
@@ -132,3 +133,7 @@ export const extraCopy = {
   failedPreview: ['プレビューを作成できませんでした。小さいファイルで再試行してください。', '无法生成预览，请尝试使用较小的文件。', 'No se pudo crear la vista previa. Prueba con un archivo más pequeño.', 'Não foi possível gerar a prévia. Tente com um arquivo menor.'],
   failedPrint: ['印刷画面を開けませんでした。PDFで保存してから印刷してください。', '无法打开打印对话框，请先保存为 PDF 再打印。', 'No se pudo abrir el diálogo de impresión. Guarda un PDF e imprímelo.', 'Não foi possível abrir a janela de impressão. Salve um PDF e imprima-o.'],
 };
+
+export const extraLocales = ['ja', 'zh-hans', 'es', 'pt-br', ...expansionLocales];
+export const extraCopy = Object.fromEntries(Object.entries(establishedCopy).map(([key, translations]) =>
+  [key, [...translations, ...(expansionCopy[key] ?? [])]]));

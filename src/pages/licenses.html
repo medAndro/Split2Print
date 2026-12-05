@@ -8,11 +8,16 @@
   {{alternates}}
   <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="stylesheet" href="{{pageFont}}">
+  {{menuFonts}}
   <link rel="stylesheet" href="/style.css">
+  {{documentLanguageScript}}
 </head>
 <body>
   <main class="license-document">
-    <p><a href="{{homePath}}">{{editor}}</a></p>
+    <div class="info-document-nav">
+      <a class="info-editor-button" href="{{homePath}}">{{openEditor}}</a>
+      {{documentLanguagePicker}}
+    </div>
     <h1>{{licenses}}</h1>
     <p>{{licenseIntro}}</p>
 
@@ -50,6 +55,7 @@
     <ul>
       <li><a href="/vendor/noto-sans-sc/LICENSE">Noto Sans SC · SIL Open Font License 1.1</a></li>
       <li><a href="/vendor/noto-sans-jp/LICENSE">Noto Sans JP · SIL Open Font License 1.1</a></li>
+      <li><a href="/vendor/noto-sans/LICENSE">Noto Sans · SIL Open Font License 1.1</a></li>
     </ul>
 
     <h2>{{guideMedia}}</h2>
